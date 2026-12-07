@@ -296,6 +296,22 @@ class TestBuildTimeframes(unittest.TestCase):
                 build_timeframes([], [tf], 0, 1, 1)
 
 
+class TestDukascopyClock(unittest.TestCase):
+    """Hours observed in the real files: last Friday bar 21:59 UTC, daily break 22:00 to 23:00 UTC, Sunday open 23:00 UTC."""
+
+    def test_feed_clock_matches_the_observed_week(self):
+        c = cli.clock_for("dukascopy")
+        self.assertFalse(c.is_open(epoch(2026, 12, 6, 22, 30)))      # Sunday, before the feed's open
+        self.assertTrue(c.is_open(epoch(2026, 12, 6, 23, 0)))
+        self.assertTrue(c.is_open(epoch(2026, 12, 4, 21, 59)))       # Friday, last bar
+        self.assertFalse(c.is_open(epoch(2026, 12, 4, 22, 0)))
+        self.assertFalse(c.is_open(epoch(2026, 12, 2, 22, 30)))      # Wednesday daily break
+        self.assertTrue(c.is_open(epoch(2026, 12, 2, 23, 0)))
+
+    def test_the_assumed_broker_clock_is_left_alone(self):
+        self.assertTrue(cli.clock_for("broker").is_open(epoch(2026, 12, 6, 22, 30)))
+
+
 class TestCliFetchDukascopy(unittest.TestCase):
     def serve(self):
         files = {}

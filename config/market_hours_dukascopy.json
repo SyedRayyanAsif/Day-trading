@@ -1,0 +1,8 @@
+{
+  "_note": "Dukascopy spot XAUUSD as observed in its files for 2026-11-02 to 2026-11-09 (US standard time): the last Friday bar is 17:00 New York, the daily break is 17:00 to 18:00 New York Monday to Thursday, and the first Sunday bar is 18:00 New York. Used only to validate Dukascopy data. These are NOT confirmed FundedGrowX hours, which are still unknown.",
+  "tz": "America/New_York",
+  "open_hour": 18,
+  "break_start": 17,
+  "break_end": 18,
+  "holidays": []
+}

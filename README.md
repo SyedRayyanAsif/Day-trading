@@ -9,7 +9,7 @@ A planned, test driven XAUUSD analysis and risk assistant for a FundedGrowX 2-st
 Current status: Phase 5 (indicators, structure and Smart Money detectors) built on top of the Phase 4 data layer, plus the Phase 4b Dukascopy spot data adapter (`docs/DATA_DUKASCOPY.md`). Rules are in `docs/PHASE5_RULES.md`. See `docs/PHASE3_ARCHITECTURE.md` for the plan.
 
 ```bash
-python3 -m unittest discover -s tests -t .            # 116 offline tests
+python3 -m unittest discover -s tests -t .            # 118 offline tests
 python3 -m xauusd.cli fetch-yahoo --symbol GC=F --tf M5 --range 5d
 python3 -m xauusd.cli fetch-dukascopy --from 2026-11-02 --to 2026-12-06   # spot XAUUSD M1 bid/ask, then M5 to H4
 python3 -m xauusd.cli import-csv FILE --source broker --tf M5 --tz UTC --point 0.01

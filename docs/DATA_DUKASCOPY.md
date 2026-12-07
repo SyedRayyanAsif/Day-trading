@@ -66,6 +66,10 @@ Reading of this: six of the eight rows (the three clean sells and the three 06:0
 
 Four more rows from the first screenshot were reported by the user as a terminal glitch and are excluded everywhere.
 
+## Market hours seen in the real files
+
+For 2026-11-02 to 2026-11-09 (US standard time): the last Friday bar is 21:59 UTC (17:00 New York), the daily break is 22:00 to 23:00 UTC Monday to Thursday, and the first Sunday bar is 23:00 UTC (18:00 New York). Saturday has a file that holds only filler. This differs from my earlier assumed spot clock, which opened on Sunday at 17:00 New York, so Dukascopy data is validated with its own `config/market_hours_dukascopy.json`. The assumed `config/market_hours.json` is unchanged because the FundedGrowX hours are still unknown.
+
 ## Still unknown, and why it matters
 
 * Where the terminal's H4 and D1 candles open. Until the user checks this, H4 and D1 use the UTC grid (`--anchor-hours 0`) and the output says so.

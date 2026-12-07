@@ -43,7 +43,12 @@ def _fmt(ts: int) -> str:
 
 def clock_for(source: str) -> MarketClock:
     """Yahoo series are futures with a different Sunday open from spot, so they get their own clock."""
-    name = "market_hours_futures.json" if source.startswith("yahoo") else "market_hours.json"
+    if source.startswith("yahoo"):
+        name = "market_hours_futures.json"
+    elif source == dukascopy.SOURCE:
+        name = "market_hours_dukascopy.json"           # spot, but the feed's own observed week open, not the broker's
+    else:
+        name = "market_hours.json"
     return MarketClock.from_file(os.path.join(CFG, name))
 
 
