@@ -1,0 +1,368 @@
+{
+ "events": [
+  {
+   "link": "https://www.federalreserve.gov/aboutthefed/boardmeetings/20261210open.htm",
+   "title": "Open Board Meeting",
+   "time": "10:00 a.m.",
+   "month": "2026-12",
+   "days": "10",
+   "type": "Board"
+  },
+  {
+   "description": "Continuous Improvement in Financial Stability Analysis",
+   "location": "At A Conversation with Governor Lisa D. Cook hosted by the New York Association for Business Economics (NYABE), New York, N.Y.",
+   "title": "Speech - Governor Lisa D. Cook",
+   "time": "2:15 p.m.",
+   "month": "2026-12",
+   "days": "11",
+   "type": "Speeches"
+  },
+  {
+   "description": "Payments",
+   "live": "https://www.atlanticcouncil.org/event/2026-transatlantic-forum-on-geoeconomics/",
+   "location": "At the Atlantic Council&#39;s 2026 Transatlantic Forum on GeoEconomics, Miami, Fla.",
+   "title": "Discussion - Governor Christopher J. Waller",
+   "time": "2:00 p.m.",
+   "month": "2026-12",
+   "days": "11",
+   "type": "Speeches"
+  },
+  {
+   "description": "Hearing on Oversight of Prudential Regulators",
+   "live": "https://financialservices.house.gov/",
+   "location": "Before the U.S. House Financial Services Committee",
+   "title": "Testimony - Vice Chair for Supervision Michelle W. Bowman",
+   "time": "10:00 a.m.",
+   "month": "2026-12",
+   "days": "1",
+   "type": "Testimony"
+  },
+  {
+   "description": "Modernizing Banking Supervision: A Shared Agenda for the Americas (via pre-recorded video)",
+   "location": "At a meeting with the Association of Supervisors of Banks of the Americas, Basel Committee on Banking Supervision, and Financial Stability Institute",
+   "title": "Speech - Vice Chair for Supervision Michelle W. Bowman",
+   "time": "7:25 a.m.",
+   "month": "2026-11",
+   "days": "25",
+   "type": "Speeches"
+  },
+  {
+   "description": "Economic Shocks",
+   "live": "https://teams.microsoft.com/meet/2130457444862160?p=ynp4cqfcaAtsBBBsTM",
+   "location": "At the International Monetary Fund (IMF) and Central Bank of Brazil conference &quot;A Quarter Century of Inflation Targeting in Latin America: Progress, Challenges, and the Road Ahead&quot; (virtual)",
+   "title": "Discussion - Vice Chair Philip N. Jefferson",
+   "time": "9:25 a.m.",
+   "month": "2026-11",
+   "days": "19",
+   "type": "Speeches"
+  },
+  {
+   "description": "The U.S. Economy in Global Context",
+   "live": "https://www.youtube.com/watch?v=v_WEWJgJdHw",
+   "location": "At the Annual Conference of the Central Bank of Chile, Santiago, Chile",
+   "title": "Speech - Governor Lisa D. Cook",
+   "time": "12:15 p.m.",
+   "month": "2026-11",
+   "days": "20",
+   "type": "Speeches"
+  },
+  {
+   "description": "Welcoming Remarks",
+   "location": "At the College Fed Challenge Finals",
+   "title": "Speech - Governor Christopher J. Waller",
+   "time": "8:25 a.m.",
+   "month": "2026-11",
+   "days": "20",
+   "type": "Speeches"
+  },
+  {
+   "description": "Artificial Intelligence",
+   "live": "https://aisymposium.finreglab.org/press",
+   "location": "At the FinRegLab 2026 AI Symposium, Washington, D.C.",
+   "title": "Discussion - Governor Michael S. Barr",
+   "time": "2:15 p.m.",
+   "month": "2026-11",
+   "days": "19",
+   "type": "Speeches"
+  },
+  {
+   "description": "Community Development Investments",
+   "live": "https://web.cvent.com/event/c6c9732e-65f1-42c9-8b92-fd955396ec06/register?rp=276284ef-6a44-4895-b452-f3b63709581b",
+   "location": "At Making Missing Markets: Catalyzing Capital and Igniting Innovation, Federal Reserve Bank of New York, New York, N.Y.",
+   "title": "Speech - Governor Michael S. Barr",
+   "time": "1:35 p.m.",
+   "month": "2026-11",
+   "days": "18",
+   "type": "Speeches"
+  },
+  {
+   "description": "Payments",
+   "live": "https://avdusa.zoom.us/j/81071533579",
+   "location": "At The Clearing House (TCH) Annual Conference, New York, N.Y.",
+   "title": "Speech - Governor Christopher J. Waller",
+   "time": "9:10 a.m.",
+   "month": "2026-11",
+   "days": "17",
+   "type": "Speeches"
+  },
+  {
+   "description": "Opening Remarks",
+   "live": "https://www.frbsf.org/news-and-media/events/2026/11/productivity-and-jobs-task-force-conference/",
+   "location": "At the Federal Reserve&#8217;s Productivity and Jobs Task Force Conference, Federal Reserve Bank of San Francisco, San Francisco, Calif.",
+   "title": "Speech - Chairman Kevin Warsh",
+   "time": "12:00 p.m.",
+   "month": "2026-11",
+   "days": "16",
+   "type": "Speeches"
+  },
+  {
+   "description": "Artificial Intelligence and Financial Stability",
+   "live": "https://us06web.zoom.us/j/84433320946?pwd=zq5qHzI0IgCBc7QKytDbJ5X90yXZKC.1 ",
+   "location": "At the 7th ACM International Conference on AI in Finance, Milan, Italy",
+   "title": "Speech -  Governor Michael S. Barr",
+   "time": "5:00 a.m.",
+   "month": "2026-11",
+   "days": "16",
+   "type": "Speeches"
+  },
+  {
+   "description": "New Technology, Old Questions: Assessing Productivity Puzzles and Their Implications for Macroeconomic Activity",
+   "live": "https://cvent.me/8AmwNV",
+   "location": "At the University of California San Diego Economics Roundtable, La Jolla, Calif.",
+   "title": "Speech - Vice Chair Philip N. Jefferson",
+   "time": "7:00 p.m.",
+   "month": "2026-11",
+   "days": "13",
+   "type": "Speeches"
+  },
+  {
+   "description": "Supervision and Regulation",
+   "live": "https://us06web.zoom.us/j/81123215463",
+   "location": "At the Connecticut Bankers Association Annual Meeting and Conference 2026 (virtual)",
+   "title": "Discussion - Vice Chair for Supervision Michelle W. Bowman",
+   "time": "10:50 a.m.",
+   "month": "2026-11",
+   "days": "13",
+   "type": "Speeches"
+  },
+  {
+   "description": "Artificial Intelligence and Inequality",
+   "live": "https://youtube.com/live/O2NvR1shSI0?feature=share",
+   "location": "At A Conversation with Michael S. Barr (virtual)",
+   "title": "Speech - Governor Michael S. Barr",
+   "time": "10:00 a.m.",
+   "month": "2026-11",
+   "days": "12",
+   "type": "Speeches"
+  },
+  {
+   "description": "Economic Outlook",
+   "live": "https://us06web.zoom.us/j/82913231287?pwd=LVtmihv49gUcWXnQz4q9by5b5aixiP.1",
+   "location": "At A View from the Federal Reserve Board (virtual)",
+   "title": "Speech - Vice Chair for Supervision Michelle W. Bowman",
+   "time": "6:30 p.m.",
+   "month": "2026-11",
+   "days": "10",
+   "type": "Speeches"
+  },
+  {
+   "description": "Economic Outlook",
+   "live": "https://youtube.com/live/uLrEW7SeMKU?feature=share",
+   "location": "At the C. Peter McColough Series on International Economics with Michelle Bowman, Washington, D.C.",
+   "title": "Speech - Vice Chair for Supervision Michelle W. Bowman",
+   "time": "3:30 p.m.",
+   "month": "2026-11",
+   "days": "10",
+   "type": "Speeches"
+  },
+  {
+   "description": "Economic Outlook",
+   "live": "https://teams.microsoft.com/meet/3555893727932509?p=Jzb3qhkJr8SKStNZlD",
+   "location": "At The Bank of England and its Watchers Conference 2026, London, United Kingdom",
+   "title": "Speech - Governor Christopher J. Waller",
+   "time": "4:00 a.m.",
+   "month": "2026-11",
+   "days": "10",
+   "type": "Speeches"
+  },
+  {
+   "description": "Community Banking",
+   "location": "At the Mutual Board Summit Conference, Boston, Mass.",
+   "title": "Discussion - Vice Chair for Supervision Michelle W. Bowman",
+   "time": "8:40 a.m.",
+   "month": "2026-11",
+   "days": "9",
+   "type": "Speeches"
+  },
+  {
+   "description": "Supervision and Regulation",
+   "live": "https://olemiss.zoom.us/j/83516188915?pwd=wHQgE4aZSqUdn2oBqJ93yHDWHT56cY.1&from=addon",
+   "location": "At the University of Mississippi Banking and Finance Symposium, Oxford, Miss.",
+   "title": "Discussion - Vice Chair for Supervision Michelle W. Bowman",
+   "time": "12:15 p.m.",
+   "month": "2026-11",
+   "days": "6",
+   "type": "Speeches"
+  },
+  {
+   "description": "&lt;p&gt;The daily and weekly statistical releases scheduled for today will be released on Thursday, November 12.&lt;/p&gt;",
+   "title": "Holiday - Veterans Day",
+   "time": "",
+   "month": "2026-11",
+   "days": "11",
+   "type": "Other"
+  },
+  {
+   "description": "&lt;p&gt;Meeting of December 8-9&lt;/p&gt;",
+   "title": "FOMC Minutes",
+   "time": "2:00 p.m.",
+   "month": "2026-12",
+   "days": "30",
+   "type": "FOMC"
+  },
+  {
+   "description": "&lt;p&gt;Meeting of October 27-28&lt;/p&gt;",
+   "title": "FOMC Minutes",
+   "time": "2:00 p.m.",
+   "month": "2026-11",
+   "days": "18",
+   "type": "FOMC"
+  },
+  {
+   "title": "Beige Book",
+   "time": "2:00 p.m.",
+   "month": "2026-11",
+   "days": "25",
+   "type": "Beige"
+  },
+  {
+   "description": "&lt;p&gt;The daily and weekly statistical releases scheduled for today will be released on Monday December 28.&lt;/p&gt;",
+   "title": "Holiday - Christmas Day",
+   "time": "",
+   "month": "2026-12",
+   "days": "25",
+   "type": "Other"
+  },
+  {
+   "description": "&lt;p&gt;The daily and weekly statistical releases scheduled for today will be released on Friday, November 27.&lt;/p&gt;",
+   "title": "Holiday - Thanksgiving Day",
+   "time": "",
+   "month": "2026-11",
+   "days": "26",
+   "type": "Other"
+  },
+  {
+   "link": "https://www.federalreserve.gov/live-broadcast.htm",
+   "title": "FOMC Press Conference",
+   "time": "2:30 p.m.",
+   "month": "2026-12",
+   "days": "9",
+   "type": "FOMC"
+  },
+  {
+   "description": "&lt;p&gt;Two-day meeting, December 8 - 9&lt;/p&gt;&#10;&#10;&lt;p&gt;Press Conference&lt;/p&gt;",
+   "title": "FOMC Meeting",
+   "time": "2:00 p.m.",
+   "month": "2026-12",
+   "days": "9",
+   "type": "FOMC"
+  },
+  {
+   "title": "Senior Credit Officer Opinion Survey on Dealer Financing Terms (SCOOS)",
+   "time": "2:00 p.m.",
+   "month": "2026-12",
+   "days": "17",
+   "type": "Stat"
+  },
+  {
+   "title": "G.5 - Foreign Exchange Rates",
+   "time": "4:15 p.m.",
+   "month": "2026-12",
+   "days": "1",
+   "type": "Stat"
+  },
+  {
+   "description": "&lt;p&gt;Publication date for this release is approximate.&lt;/p&gt;",
+   "title": "G.20 - Finance Companies",
+   "time": "",
+   "month": "2026-12",
+   "days": "31",
+   "type": "Stat"
+  },
+  {
+   "title": "Z.1 - Financial Accounts of the United States",
+   "time": "12:00 p.m.",
+   "month": "2026-12",
+   "days": "10",
+   "type": "Stat"
+  },
+  {
+   "title": "G.19 - Consumer Credit",
+   "time": "3:00 p.m.",
+   "month": "2026-12",
+   "days": "7",
+   "type": "Stat"
+  },
+  {
+   "title": "G.17 - Industrial Production and Capacity Utilization",
+   "time": "9:15 a.m.",
+   "month": "2026-12",
+   "days": "16",
+   "type": "Stat"
+  },
+  {
+   "description": "&lt;p&gt;Virtual&lt;/p&gt;",
+   "link": "https://web.cvent.com/event/c733574c-9f9f-4155-9316-56c57720cf4f/summary",
+   "title": "Federal Reserve Artificial Intelligence Symposium",
+   "time": "9:30 a.m.",
+   "month": "2021-01",
+   "days": "12, 13",
+   "type": "Conferences"
+  },
+  {
+   "description": "Conversation with Governor Bowman",
+   "location": "At the Missouri Bankers Association Executive Management Conference (Virtual)",
+   "title": "Discussion -- Governor Michelle W. Bowman",
+   "time": "9:15 a.m.",
+   "month": "",
+   "days": "6",
+   "type": "events"
+  },
+  {
+   "description": "Moderated Discussion",
+   "live": "https://www.nytimes.com/",
+   "location": "At the New York Times DealBook Summit, New York, N.Y.",
+   "title": "Discussion -- Chair Jerome H. Powell",
+   "time": "1:40 p.m.",
+   "month": "",
+   "days": "4",
+   "type": "events"
+  },
+  {},
+  {
+   "description": "&lt;p&gt;Meeting of September 15-16&lt;/p&gt;",
+   "title": "FOMC Minutes",
+   "time": "2:00 p.m.",
+   "month": "2026-10",
+   "days": "7",
+   "type": "FOMC"
+  },
+  {
+   "link": "https://www.federalreserve.gov/live-broadcast.htm",
+   "title": "FOMC Press Conference",
+   "time": "2:30 p.m.",
+   "month": "2026-10",
+   "days": "28",
+   "type": "FOMC"
+  },
+  {
+   "description": "&lt;p&gt;Two-day meeting, October 27 - 28&lt;/p&gt;&#10;&#10;&lt;p&gt;Press Conference&lt;/p&gt;",
+   "title": "FOMC Meeting",
+   "time": "2:00 p.m.",
+   "month": "2026-10",
+   "days": "28",
+   "type": "FOMC"
+  }
+ ],
+ "announcement": []
+}

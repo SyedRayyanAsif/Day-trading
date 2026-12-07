@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SYNTHETIC test data in the shape of Yahoo Finance's RSS feed. These are not real headlines. -->
+<rss version="2.0">
+  <channel>
+    <title>Yahoo Finance synthetic test feed</title>
+    <link>https://example.invalid/</link>
+    <description>test</description>
+    <item>
+      <title>TEST: Fed officials weigh the next rate decision as payrolls loom</title>
+      <link>https://example.invalid/a1</link>
+      <guid>test-guid-1</guid>
+      <pubDate>Mon, 07 Dec 2026 20:24:00 +0000</pubDate>
+      <description>Federal Reserve speakers were cautious.</description>
+    </item>
+    <item>
+      <title>TEST: Mining company announces a drilling update</title>
+      <link>https://example.invalid/a2</link>
+      <guid>test-guid-2</guid>
+      <pubDate>Mon, 07 Dec 2026 20:00:13 +0000</pubDate>
+      <description>Nothing market related here.</description>
+    </item>
+    <item>
+      <title>TEST: Dollar slips as Treasury yields ease</title>
+      <link>https://example.invalid/a3</link>
+      <guid>test-guid-3</guid>
+      <pubDate>Mon, 07 Dec 2026 19:36:34 +0000</pubDate>
+      <description></description>
+    </item>
+    <item>
+      <title>TEST: Warrant issue priced by a small cap</title>
+      <link>https://example.invalid/a4</link>
+      <guid>test-guid-4</guid>
+      <pubDate>Mon, 07 Dec 2026 19:00:00 +0000</pubDate>
+      <description>A warrant is a security, nothing more.</description>
+    </item>
+    <item>
+      <title>TEST: Tariffs and sanctions move bullion</title>
+      <link>https://example.invalid/a5</link>
+      <guid>test-guid-5</guid>
+      <description>No publication date on this one.</description>
+    </item>
+    <item>
+      <title></title>
+      <link>https://example.invalid/a6</link>
+      <guid>test-guid-6</guid>
+    </item>
+  </channel>
+</rss>

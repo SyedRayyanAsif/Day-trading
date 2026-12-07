@@ -3,14 +3,14 @@
   "symbol": {"value": "XAUUSD", "status": "stated", "evidence": "terminal History screen"},
   "account_currency": {"value": "USD", "status": "assumed", "evidence": "challenge priced in dollars; terminal P/L carries no currency label"},
   "contract_size": {"value": 100, "status": "inferred", "evidence": "all 8 trades: profit = price move x lots x 100 within display rounding"},
-  "tick_size": {"value": 0.01, "status": "inferred", "evidence": "prices are shown to 2 decimals"},
+  "tick_size": {"value": 0.01, "status": "inferred", "evidence": "History prices show 2 decimals, but the order ticket quote shows 3 (3778.535), so the true tick may be 0.001. Confirm in the terminal contract specification"},
   "tick_value_per_lot": {"value": 1.0, "status": "inferred", "evidence": "contract_size 100 x tick_size 0.01, in USD"},
-  "price_decimals": {"value": 2, "status": "inferred", "evidence": "prices shown to 2 decimals"},
+  "price_decimals": {"value": 3, "status": "inferred", "evidence": "the order ticket quote shows 3 decimals; the History screen rounds to 2"},
   "min_lot": {"value": 0.02, "status": "inferred", "evidence": "smallest lot seen in the 8 trades; the true minimum may be lower, confirm on the order ticket"},
   "lot_step": {"value": 0.01, "status": "inferred", "evidence": "lots seen: 0.02, 0.03, so the step divides 0.01; confirm on the order ticket"},
   "max_lot": {"value": null, "status": "unknown", "evidence": ""},
   "commission_per_lot_round_turn": {"value": null, "status": "unknown", "evidence": "history P/L equals the price move exactly, so any commission is charged elsewhere or is zero"},
-  "typical_spread": {"value": null, "status": "unknown", "evidence": ""},
+  "typical_spread": {"value": null, "status": "unknown", "evidence": "one ticket reading was 0.535 (3778.535 / 3779.07) and Dukascopy's median spread at the minute close over 8 days is 0.55. Neither is a measured FundedGrowX figure"},
   "leverage": {"value": 100, "status": "stated", "evidence": "Buy Challenge rules page"},
-  "terminal_timezone": {"value": null, "status": "unknown", "evidence": "needed to align terminal times with UTC data"}
+  "terminal_timezone": {"value": "Europe/Istanbul", "status": "stated", "evidence": "the user said the terminal shows Turkey time (UTC+3 all year); the eight confirmed trades line up with Dukascopy ticks at UTC+3"}
 }

@@ -7,6 +7,7 @@
   python3 -m xauusd.cli stats
   python3 -m xauusd.cli clock --at 2026-12-07T21:30:00Z
   python3 -m xauusd.cli config-check
+  python3 -m xauusd.cli fetch-calendar | calendar | blackout | usd-context | headlines   (see news_cli.py)
 """
 from __future__ import annotations
 
@@ -18,6 +19,7 @@ import sys
 import time
 
 from .config import challenge_blockers, instrument_blockers, load_challenge, load_instrument
+from . import news_cli
 from .data import dukascopy, yahoo
 from .data.clock import MarketClock
 from .data.csv_import import parse_csv
@@ -251,6 +253,7 @@ def main(argv=None) -> int:
     s.add_argument("--bars", type=int, default=1500, help="most recent closed bars per timeframe")
     s.set_defaults(fn=cmd_analyze)
     sub.add_parser("config-check").set_defaults(fn=cmd_config_check)
+    news_cli.register(sub)
     a = p.parse_args(argv)
     os.makedirs(os.path.dirname(a.db), exist_ok=True)
     store = CandleStore(a.db)

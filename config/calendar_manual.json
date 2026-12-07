@@ -1,0 +1,6 @@
+{
+  "_note": "Release dates that no reachable primary source could supply, entered by hand. BLS (jobs report, CPI, PPI) refuses automated downloads, so copy the dates from https://www.bls.gov/schedule/news_release/ in your own browser. Every event needs a local time and its time zone, and every class you list needs a coverage span saying which dates you copied. Events outside a declared coverage are rejected. Empty means: nothing entered, and the required classes stay UNKNOWN.",
+  "coverage": [],
+  "events": [],
+  "values": []
+}

@@ -6,10 +6,10 @@ A planned, test driven XAUUSD analysis and risk assistant for a FundedGrowX 2-st
 * Default decision is NO TRADE.
 * The risk engine is deterministic code and fails closed when a rule is unknown.
 
-Current status: Phase 5 (indicators, structure and Smart Money detectors) built on top of the Phase 4 data layer, plus the Phase 4b Dukascopy spot data adapter (`docs/DATA_DUKASCOPY.md`). Rules are in `docs/PHASE5_RULES.md`. See `docs/PHASE3_ARCHITECTURE.md` for the plan.
+Current status: Phase 6 (scheduled news calendar, blackout check, USD context and headlines, `docs/PHASE6_NEWS.md`) built on Phase 5 (indicators, structure and Smart Money detectors, `docs/PHASE5_RULES.md`), the Phase 4 data layer and the Phase 4b Dukascopy spot data adapter (`docs/DATA_DUKASCOPY.md`). See `docs/PHASE3_ARCHITECTURE.md` for the plan.
 
 ```bash
-python3 -m unittest discover -s tests -t .            # 118 offline tests
+python3 -m unittest discover -s tests -t .            # 187 offline tests
 python3 -m xauusd.cli fetch-yahoo --symbol GC=F --tf M5 --range 5d
 python3 -m xauusd.cli fetch-dukascopy --from 2026-11-02 --to 2026-12-06   # spot XAUUSD M1 bid/ask, then M5 to H4
 python3 -m xauusd.cli import-csv FILE --source broker --tf M5 --tz UTC --point 0.01
@@ -18,6 +18,12 @@ python3 -m xauusd.cli stats
 python3 -m xauusd.cli clock
 python3 -m xauusd.cli config-check
 python3 -m xauusd.cli analyze --tfs H4,H1,M15,M5       # structure and zones per timeframe
+python3 -m xauusd.cli fetch-calendar                  # Fed and BEA release calendar, plus config/calendar_manual.json
+python3 -m xauusd.cli calendar --days 21
+python3 -m xauusd.cli blackout --horizon-min 60       # CLEAR, BLOCKED or UNKNOWN (UNKNOWN means no trade)
+python3 -m xauusd.cli set-values PCE 2026-12-23 --forecast 0.2 --previous 0.3 --actual 0.4
+python3 -m xauusd.cli fetch-macro && python3 -m xauusd.cli usd-context --side buy
+python3 -m xauusd.cli headlines --tagged-only
 ```
 
 Standard library only, Python 3.9 or newer. Configuration values carry a status (unknown, assumed, inferred, stated, verified) and the code fails closed when a value is not trusted enough.
