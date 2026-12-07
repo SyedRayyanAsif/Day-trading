@@ -1,6 +1,7 @@
 """Command line for the data layer. Nothing here can place an order.
 
   python3 -m xauusd.cli fetch-yahoo --symbol GC=F --tf M5 --range 5d
+  python3 -m xauusd.cli fetch-dukascopy --from 2026-11-02 --to 2026-12-06
   python3 -m xauusd.cli import-csv FILE --symbol XAUUSD --source broker --tf M5 --tz UTC --point 0.01
   python3 -m xauusd.cli validate --symbol GC=F --source yahoo --tf M5
   python3 -m xauusd.cli stats
@@ -12,14 +13,16 @@ from __future__ import annotations
 import argparse
 import datetime as dt
 import os
+import statistics
 import sys
+import time
 
 from .config import challenge_blockers, instrument_blockers, load_challenge, load_instrument
-from .data import yahoo
+from .data import dukascopy, yahoo
 from .data.clock import MarketClock
 from .data.csv_import import parse_csv
 from .data.store import CandleStore
-from .data.timeframes import resample
+from .data.timeframes import TF_SECONDS, resample
 from .mtf import active, build_context
 from .params import AnalysisParams
 from .data.validate import validate
@@ -52,6 +55,65 @@ def cmd_fetch_yahoo(a, store):
         h4 = resample(candles, "H1", "H4", as_of=int(dt.datetime.now(dt.timezone.utc).timestamp()))
         store.upsert(a.symbol, "yahoo", "H4", h4, note="resampled from H1, UTC aligned")
         print("Also stored %d H4 bars resampled from H1 (UTC aligned)." % len(h4))
+
+
+def _midnight(day: dt.date) -> int:
+    return int(dt.datetime(day.year, day.month, day.day, tzinfo=dt.timezone.utc).timestamp())
+
+
+def cmd_fetch_dukascopy(a, store):
+    now = int(time.time())
+    today = dt.datetime.fromtimestamp(now, dt.timezone.utc).date()
+    try:
+        start = dt.date.fromisoformat(a.start)
+        end = dt.date.fromisoformat(a.end) if a.end else today
+    except ValueError as exc:
+        raise DataError("dates must look like 2026-11-02: %s" % exc)
+    if end > today or end < start:
+        raise DataError("need --from <= --to <= today (UTC), got %s to %s" % (start, end))
+    days = (end - start).days + 1
+    if days > a.max_days:
+        raise DataError("%d days is over --max-days %d (about %.0f minutes at %.1f s per request). Raise --max-days "
+                        "on purpose if you really want that much." % (days, a.max_days, days * 2 * a.pause / 60, a.pause))
+    tfs = [t for t in a.tfs.split(",") if t]
+    for t in tfs:
+        if t not in TF_SECONDS or t == "M1":
+            raise DataError("--tfs takes timeframes above M1 (M5, M15, H1, H4, D1), got %r" % t)
+    note = "dukascopy bid%s" % ("" if a.no_ask else ", spread = ask close minus bid close")
+    dl = dukascopy.Downloader(cache_dir=a.cache, pause=a.pause, retries=a.retries, backoff=a.backoff, now=lambda: now,
+                              log=lambda m: print(m, file=sys.stderr, flush=True))
+    padded = 0
+    missing = []
+    try:
+        for r in dl.range(a.symbol, start, end, with_ask=not a.no_ask):
+            if r.candles:
+                store.upsert(a.symbol, dukascopy.SOURCE, "M1", r.candles, note=note)
+            padded += r.padded
+            if not r.candles and r.day.weekday() < 5:
+                missing.append(r.day)
+            print("%s %s  %4d bars  %4d filler dropped  %s" % (
+                r.day, r.day.strftime("%a"), len(r.candles), r.padded,
+                ("cache" if r.from_cache else "downloaded") if r.has_file else "no file on the server"))
+    except DataError:
+        print("Stopped. Days already stored are kept and the raw cache lets the same command resume.", file=sys.stderr)
+        raise
+    start_ts, end_ts = _midnight(start), min(_midnight(end) + 86400, now // 60 * 60)
+    m1 = store.get(a.symbol, dukascopy.SOURCE, "M1", start_ts, end_ts)
+    built = dukascopy.build_timeframes(m1, tfs, start_ts, end_ts, now, int(a.anchor_hours * 3600))
+    for tf, bars in built.items():
+        store.upsert(a.symbol, dukascopy.SOURCE, tf, bars, note="resampled from M1, anchor %.1fh for H4/D1" % a.anchor_hours)
+    print("\nStored %d M1 bars of %s (source %s, spot, BID) and %s." % (
+        len(m1), a.symbol, dukascopy.SOURCE, ", ".join("%d %s" % (len(b), tf) for tf, b in built.items())))
+    print("%d zero volume filler bars (closed market minutes) were dropped, not stored." % padded)
+    if missing:
+        print("Weekdays with no bars (holiday or not published yet): %s" % ", ".join(str(d) for d in missing))
+    spreads = sorted(c.spread for c in m1 if c.spread is not None)
+    if spreads:
+        print("Dukascopy spread at the minute close: median %.3f, 95th percentile %.3f, over %d of %d bars." % (
+            statistics.median(spreads), spreads[int(len(spreads) * 0.95) - 1], len(spreads), len(m1)))
+        print("This is Dukascopy's spread. The FundedGrowX spread is different and must be measured on its terminal.")
+    if "D1" in tfs or "H4" in tfs:
+        print("H4 and D1 are anchored %.1f h after 00:00 UTC. Where the terminal's candles open is still unverified." % a.anchor_hours)
 
 
 def cmd_import_csv(a, store):
@@ -145,6 +207,19 @@ def main(argv=None) -> int:
     s.add_argument("--range", default="5d")
     s.add_argument("--h4", action="store_true", help="with H1, also store H4 resampled from it")
     s.set_defaults(fn=cmd_fetch_yahoo)
+    s = sub.add_parser("fetch-dukascopy", help="download spot XAUUSD M1 bid/ask candle files and build higher timeframes")
+    s.add_argument("--symbol", default="XAUUSD")
+    s.add_argument("--from", dest="start", required=True, help="first UTC day, YYYY-MM-DD")
+    s.add_argument("--to", dest="end", default=None, help="last UTC day, default today (UTC)")
+    s.add_argument("--tfs", default="M5,M15,H1,H4", help="timeframes to build from M1")
+    s.add_argument("--anchor-hours", type=float, default=0.0, help="start offset of H4 and D1 bars after 00:00 UTC")
+    s.add_argument("--no-ask", action="store_true", help="skip the ASK files, spread stays unknown")
+    s.add_argument("--pause", type=float, default=1.5, help="seconds between network requests")
+    s.add_argument("--retries", type=int, default=5, help="attempts per file before giving up")
+    s.add_argument("--backoff", type=float, default=3.0, help="first wait after a failed attempt, doubles each time")
+    s.add_argument("--max-days", type=int, default=120, help="safety limit on the span of one run")
+    s.add_argument("--cache", default=os.path.join(ROOT, "data", "raw", "dukascopy"), help="raw file cache")
+    s.set_defaults(fn=cmd_fetch_dukascopy)
     s = sub.add_parser("import-csv")
     s.add_argument("file")
     s.add_argument("--symbol", default="XAUUSD")
