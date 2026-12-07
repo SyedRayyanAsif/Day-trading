@@ -20,11 +20,11 @@ import time
 
 from .config import challenge_blockers, instrument_blockers, load_challenge, load_instrument
 from . import news_cli
-from .data import dukascopy, yahoo
+from .data import dukascopy, twelvedata, yahoo
 from .data.clock import MarketClock
 from .data.csv_import import parse_csv
 from .data.store import CandleStore
-from .data.timeframes import TF_SECONDS, resample
+from .data.timeframes import TF_SECONDS, build_full, resample
 from .mtf import active, build_context
 from .params import AnalysisParams
 from .data.validate import validate
@@ -47,8 +47,8 @@ def clock_for(source: str) -> MarketClock:
     """Yahoo series are futures with a different Sunday open from spot, so they get their own clock."""
     if source.startswith("yahoo"):
         name = "market_hours_futures.json"
-    elif source == dukascopy.SOURCE:
-        name = "market_hours_dukascopy.json"           # spot, but the feed's own observed week open, not the broker's
+    elif source in (dukascopy.SOURCE, twelvedata.SOURCE):
+        name = "market_hours_dukascopy.json"           # spot, with the week open observed in the feeds, not the broker's
     else:
         name = "market_hours.json"
     return MarketClock.from_file(os.path.join(CFG, name))
@@ -121,6 +121,78 @@ def cmd_fetch_dukascopy(a, store):
         print("This is Dukascopy's spread. The FundedGrowX spread is different and must be measured on its terminal.")
     if "D1" in tfs or "H4" in tfs:
         print("H4 and D1 are anchored %.1f h after 00:00 UTC. Where the terminal's candles open is still unverified." % a.anchor_hours)
+
+
+def cmd_fetch_twelvedata(a, store):
+    now = int(time.time())
+    key = os.environ.get(twelvedata.KEY_ENV, "")
+    if a.start:
+        try:
+            start_ts = _midnight(dt.date.fromisoformat(a.start))
+        except ValueError as exc:
+            raise DataError("--from must look like 2026-11-02: %s" % exc)
+    elif a.days:
+        start_ts = _midnight(dt.datetime.fromtimestamp(now - a.days * 86400, dt.timezone.utc).date())
+    else:
+        raise DataError("give --from DATE or --days N")
+    try:
+        end_ts = int(dt.datetime.fromisoformat(a.end.replace("Z", "+00:00")).replace(tzinfo=dt.timezone.utc).timestamp()) if a.end else now
+    except ValueError as exc:
+        raise DataError("--to must be an ISO time such as 2026-12-07T21:00: %s" % exc)
+    if end_ts < start_ts:
+        raise DataError("--to is before --from")
+    base = a.base
+    build = [t for t in a.build.split(",") if t]
+    for t in build:
+        if t not in TF_SECONDS or TF_SECONDS[t] <= TF_SECONDS[base] or TF_SECONDS[t] % TF_SECONDS[base]:
+            raise DataError("--build takes timeframes coarser than the base %s that it divides into, got %r" % (base, t))
+    n = TF_SECONDS[base]
+    end_ts = min(end_ts, (now // n) * n - n)
+    start_ts = (start_ts // n) * n
+    held = [r for r in store.series() if r[0] == a.symbol and r[1] == twelvedata.SOURCE and r[2] == base]
+    first, last = (held[0][4], held[0][5]) if held else (None, None)
+    spans = twelvedata.missing_spans(first, last, start_ts, end_ts, n)
+    calls = sum(max(1, -(-((e - s) // n + 1) // twelvedata.PAGE)) for s, e in spans)
+    if calls > a.max_calls:
+        raise DataError("this needs about %d requests, over --max-calls %d (the free plan allows 800 a day, 8 a minute). "
+                        "Raise --max-calls on purpose or ask for a shorter span." % (calls, a.max_calls))
+    print("%s %s: %s stored, %d span(s) to fetch, about %d request(s), roughly %.0f minute(s) at %.0f s per request." % (
+        a.symbol, base, "%d bars" % held[0][3] if held else "nothing", len(spans), calls, calls * a.pause / 60.0, a.pause))
+    client = twelvedata.Client(key, pause=a.pause, retries=a.retries, backoff=a.backoff, log=lambda m: print(m, file=sys.stderr, flush=True))
+    note = "twelvedata XAU/USD mid, labels UTC bar open, one minute later than Dukascopy for the same minute"
+    dropped = {}
+    try:
+        for s, e in spans:
+            older = first is not None and e < first            # a span right before what is held is paged newest first
+            for candles, drop in client.pages(a.symbol, base, s, e, now, newest_first=older):
+                stored = store.upsert(a.symbol, twelvedata.SOURCE, base, candles, note=note)
+                for why, k in drop.items():
+                    dropped[why] = dropped.get(why, 0) + k
+                if candles:
+                    print("  %s to %s: %d %s bars stored (%d requests so far)" % (
+                        _fmt(candles[0].ts), _fmt(candles[-1].ts), stored, base, client.calls))
+    except DataError:
+        print("Stopped. Every page already received is stored and what is stored stays contiguous, so running the same "
+              "command again continues from there.", file=sys.stderr)
+        raise
+    held = [r for r in store.series() if r[0] == a.symbol and r[1] == twelvedata.SOURCE and r[2] == base]
+    if build and held:
+        lo = max(start_ts, held[0][4])
+        bars = store.get(a.symbol, twelvedata.SOURCE, base, lo, end_ts + n)
+        hours = None if a.strict_buckets else clock_for(dukascopy.SOURCE)     # spot hours, so a bucket is not lost to a closed market
+        built, skipped = build_full(bars, base, build, lo, end_ts + n, now, int(a.anchor_hours * 3600), clock=hours)
+        for tf, rows in built.items():
+            store.upsert(a.symbol, twelvedata.SOURCE, tf, rows, note="built from %s, complete buckets only, anchor %.1fh for H4/D1" % (base, a.anchor_hours))
+            print("  built %d %s bars%s" % (len(rows), tf, ", skipped %d incomplete bucket(s)" % skipped[tf] if skipped[tf] else ""))
+    print("\n%d request(s) used. Dropped rows: %s" % (client.calls, ", ".join("%s %d" % (w, k) for w, k in dropped.items()) or "none"))
+    if held:
+        bars = store.get(a.symbol, twelvedata.SOURCE, base, start_ts, end_ts + n)
+        clock = clock_for(dukascopy.SOURCE)
+        closed = sum(1 for c in bars if not clock.is_open(c.ts))
+        print("%d of %d %s bars fall in hours when spot gold is normally closed (weekends and the daily break). The feed quotes "
+              "through them. They are stored as given and must be masked when trading hours matter." % (closed, len(bars), base))
+    print("Prices are this provider's XAU/USD, not the FundedGrowX feed. H4 and D1 are anchored %.1f h after 00:00 UTC, "
+          "unverified against the terminal." % a.anchor_hours)
 
 
 def cmd_import_csv(a, store):
@@ -227,6 +299,20 @@ def main(argv=None) -> int:
     s.add_argument("--max-days", type=int, default=120, help="safety limit on the span of one run")
     s.add_argument("--cache", default=os.path.join(ROOT, "data", "raw", "dukascopy"), help="raw file cache")
     s.set_defaults(fn=cmd_fetch_dukascopy)
+    s = sub.add_parser("fetch-twelvedata", help="download spot XAU/USD candles from Twelve Data (key in env TWELVEDATA_API_KEY)")
+    s.add_argument("--symbol", default="XAUUSD")
+    s.add_argument("--from", dest="start", default=None, help="first UTC day, YYYY-MM-DD")
+    s.add_argument("--days", type=int, default=0, help="alternative to --from: this many days back")
+    s.add_argument("--to", dest="end", default=None, help="end, ISO time in UTC, default now")
+    s.add_argument("--base", default="M1", choices=sorted(twelvedata.INTERVAL), help="timeframe downloaded")
+    s.add_argument("--build", default="", help="coarser timeframes to build from the base, e.g. M5,M15,H1,H4,D1")
+    s.add_argument("--anchor-hours", type=float, default=0.0, help="start offset of H4 and D1 bars after 00:00 UTC")
+    s.add_argument("--strict-buckets", action="store_true", help="build a bar only when every constituent bar exists, ignoring market hours")
+    s.add_argument("--pause", type=float, default=8.0, help="seconds between requests (free plan: 8 a minute)")
+    s.add_argument("--retries", type=int, default=4)
+    s.add_argument("--backoff", type=float, default=15.0)
+    s.add_argument("--max-calls", type=int, default=120, help="safety limit on requests in one run")
+    s.set_defaults(fn=cmd_fetch_twelvedata)
     s = sub.add_parser("import-csv")
     s.add_argument("file")
     s.add_argument("--symbol", default="XAUUSD")

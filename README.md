@@ -6,12 +6,13 @@ A planned, test driven XAUUSD analysis and risk assistant for a FundedGrowX 2-st
 * Default decision is NO TRADE.
 * The risk engine is deterministic code and fails closed when a rule is unknown.
 
-Current status: Phase 6 (scheduled news calendar, blackout check, USD context and headlines, `docs/PHASE6_NEWS.md`) built on Phase 5 (indicators, structure and Smart Money detectors, `docs/PHASE5_RULES.md`), the Phase 4 data layer and the Phase 4b Dukascopy spot data adapter (`docs/DATA_DUKASCOPY.md`). See `docs/PHASE3_ARCHITECTURE.md` for the plan.
+Current status: Phase 6 (scheduled news calendar, blackout check, USD context and headlines, `docs/PHASE6_NEWS.md`) built on Phase 5 (indicators, structure and Smart Money detectors, `docs/PHASE5_RULES.md`), the Phase 4 data layer, the Phase 4b Dukascopy adapter (`docs/DATA_DUKASCOPY.md`) and the Phase 4c Twelve Data spot adapter (`docs/DATA_TWELVEDATA.md`). See `docs/PHASE3_ARCHITECTURE.md` for the plan.
 
 ```bash
-python3 -m unittest discover -s tests -t .            # 187 offline tests
+python3 -m unittest discover -s tests -t .            # 232 offline tests
 python3 -m xauusd.cli fetch-yahoo --symbol GC=F --tf M5 --range 5d
 python3 -m xauusd.cli fetch-dukascopy --from 2026-11-02 --to 2026-12-06   # spot XAUUSD M1 bid/ask, then M5 to H4
+python3 -m xauusd.cli fetch-twelvedata --base M1 --days 120 --build M5,M15,H1,H4,D1   # needs TWELVEDATA_API_KEY in the environment
 python3 -m xauusd.cli import-csv FILE --source broker --tf M5 --tz UTC --point 0.01
 python3 -m xauusd.cli validate --symbol GC=F --source yahoo --tf H1
 python3 -m xauusd.cli stats

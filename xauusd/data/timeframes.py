@@ -1,7 +1,8 @@
 """Timeframes, candles and resampling. All timestamps are UTC epoch seconds of the bar OPEN."""
 from __future__ import annotations
 
-from typing import Iterable, List, NamedTuple, Optional
+from collections import Counter
+from typing import Dict, Iterable, List, NamedTuple, Optional, Sequence, Tuple
 
 TF_SECONDS = {"M1": 60, "M5": 300, "M15": 900, "H1": 3600, "H4": 14400, "D1": 86400}
 
@@ -67,3 +68,36 @@ def closed_only(candles: Iterable[Candle], tf: str, as_of: int) -> List[Candle]:
     """Only bars that had finished by as_of. A bar still forming is never a signal input."""
     n = tf_seconds(tf)
     return [c for c in candles if c.ts + n <= as_of]
+
+
+def build_full(base: Sequence[Candle], base_tf: str, tfs: Sequence[str], start_ts: int, end_ts: int, as_of: int,
+               anchor_offset_s: int = 0, clock=None) -> Tuple[Dict[str, List[Candle]], Dict[str, int]]:
+    """Build coarser bars from `base` bars, keeping only buckets that are complete and that lie inside
+    [start_ts, end_ts) and had finished by as_of. A bucket with a missing constituent is skipped and counted,
+    never built from what is left. Only H4 and D1 take the anchor offset.
+
+    Complete means every constituent bar is present. With a `clock` (anything with is_open(ts)) a bucket is also
+    complete when every constituent that falls in open market hours is present, so a daily bar is not thrown away
+    because the market was closed for part of it. Bars outside the hours are never required, and when they exist
+    they are part of the bucket exactly as given.
+    Returns (bars by timeframe, skipped incomplete bucket count by timeframe)."""
+    s = tf_seconds(base_tf)
+    present = {c.ts for c in base}
+    out: Dict[str, List[Candle]] = {}
+    skipped: Dict[str, int] = {}
+    for tf in tfs:
+        n = tf_seconds(tf)
+        anchor = anchor_offset_s if tf in ("H4", "D1") else 0
+        have = Counter(bucket_start(c.ts, tf, anchor) for c in base)
+        built = resample(base, base_tf, tf, anchor, as_of=as_of)
+        kept = [c for c in built if start_ts <= c.ts and c.ts + n <= end_ts]
+        full = []
+        for c in kept:
+            if have[c.ts] == n // s:
+                full.append(c)
+            elif clock is not None:
+                expected = [t for t in range(c.ts, c.ts + n, s) if clock.is_open(t)]
+                if expected and all(t in present for t in expected):
+                    full.append(c)
+        out[tf], skipped[tf] = full, len(kept) - len(full)
+    return out, skipped
