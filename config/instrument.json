@@ -1,0 +1,16 @@
+{
+  "_note": "XAUUSD contract details for the FundedGrowX terminal. Values marked inferred come from the 12 closed trades on its History screen (see tests/fixtures/terminal_history_2026-12-07.json). Replace with the terminal's own specification and mark verified.",
+  "symbol": {"value": "XAUUSD", "status": "stated", "evidence": "terminal History screen"},
+  "account_currency": {"value": "USD", "status": "assumed", "evidence": "challenge priced in dollars; terminal P/L carries no currency label"},
+  "contract_size": {"value": 100, "status": "inferred", "evidence": "all 12 trades: profit = price move x lots x 100 within display rounding"},
+  "tick_size": {"value": 0.01, "status": "inferred", "evidence": "prices are shown to 2 decimals"},
+  "tick_value_per_lot": {"value": 1.0, "status": "inferred", "evidence": "contract_size 100 x tick_size 0.01, in USD"},
+  "price_decimals": {"value": 2, "status": "inferred", "evidence": "prices shown to 2 decimals"},
+  "min_lot": {"value": 0.01, "status": "inferred", "evidence": "smallest lot seen in history; the true minimum may be lower"},
+  "lot_step": {"value": 0.01, "status": "inferred", "evidence": "lots seen: 0.01, 0.02, 0.03, 0.10"},
+  "max_lot": {"value": null, "status": "unknown", "evidence": ""},
+  "commission_per_lot_round_turn": {"value": null, "status": "unknown", "evidence": "history P/L equals the price move exactly, so any commission is charged elsewhere or is zero"},
+  "typical_spread": {"value": null, "status": "unknown", "evidence": ""},
+  "leverage": {"value": 100, "status": "stated", "evidence": "Buy Challenge rules page"},
+  "terminal_timezone": {"value": null, "status": "unknown", "evidence": "needed to align terminal times with UTC data"}
+}

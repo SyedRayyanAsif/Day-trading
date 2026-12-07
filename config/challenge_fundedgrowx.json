@@ -1,0 +1,33 @@
+{
+  "_note": "FundedGrowX 2-step $5,000. 'stated' values come from the Buy Challenge rules page, which is marketing text, not the terms. Everything null must be confirmed from the firm's terms or support before challenge mode is allowed.",
+  "common": {
+    "drawdown_type": {"value": "static", "status": "stated", "evidence": "Buy Challenge page"},
+    "news_trading": {"value": "allowed", "status": "stated", "evidence": "Buy Challenge page, funded and reward rules box"},
+    "weekend_holding": {"value": "allowed", "status": "stated", "evidence": "same box"},
+    "trading_period": {"value": "unlimited", "status": "stated", "evidence": "same box"},
+    "swap_free": {"value": true, "status": "stated", "evidence": "Buy Challenge page"},
+    "reset_time": {"value": null, "status": "unknown", "evidence": ""},
+    "reset_timezone": {"value": null, "status": "unknown", "evidence": ""},
+    "loss_basis": {"value": null, "status": "unknown", "evidence": "balance or equity (floating loss counted)?"},
+    "trading_day_definition": {"value": null, "status": "unknown", "evidence": ""},
+    "automation_policy": {"value": null, "status": "unknown", "evidence": "EAs, API, copy tools, VPS"},
+    "prohibited_strategies": {"value": null, "status": "unknown", "evidence": ""},
+    "max_lot": {"value": null, "status": "unknown", "evidence": ""},
+    "consistency_rule": {"value": null, "status": "unknown", "evidence": ""}
+  },
+  "phase1": {
+    "starting_balance": {"value": 5000, "status": "stated", "evidence": "2-Step Challenge $5,000"},
+    "profit_target_pct": {"value": 8, "status": "stated", "evidence": "Buy Challenge page"},
+    "daily_loss_pct": {"value": 5, "status": "stated", "evidence": "Buy Challenge page"},
+    "overall_loss_pct": {"value": 8, "status": "stated", "evidence": "Buy Challenge page"},
+    "drawdown_type": {"value": "static", "status": "stated", "evidence": "Buy Challenge page"},
+    "min_trading_days": {"value": 5, "status": "stated", "evidence": "5 days each phase"}
+  },
+  "phase2": {
+    "starting_balance": {"value": null, "status": "unknown", "evidence": "wait for the firm's confirmation; never reuse the Phase 1 balance"},
+    "profit_target_pct": {"value": 5, "status": "stated", "evidence": "Buy Challenge page"},
+    "daily_loss_pct": {"value": 5, "status": "assumed", "evidence": "page lists one daily limit, not per phase"},
+    "overall_loss_pct": {"value": 8, "status": "assumed", "evidence": "page lists one overall limit, not per phase"},
+    "min_trading_days": {"value": 5, "status": "stated", "evidence": "5 days each phase"}
+  }
+}

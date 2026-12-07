@@ -1,0 +1,19 @@
+{
+  "note": "Closed trades read from screenshots of the FundedGrowX terminal History screen. Prices are shown to 2 decimals. Terminal timezone is not yet known.",
+  "contract_size_check": "profit = (exit - entry) * lots * 100 for buys, reversed for sells, within rounding of the displayed prices",
+  "trades": [
+    {"side": "sell", "lots": 0.01, "open": 3763.40, "close": 3758.81, "profit": 4.59,   "closed": "2026.12.07 16:29:49"},
+    {"side": "sell", "lots": 0.10, "open": 3763.40, "close": 3758.81, "profit": 45.94,  "closed": "2026.12.07 16:29:44"},
+    {"side": "buy",  "lots": 0.03, "open": 3760.19, "close": 3763.40, "profit": 9.64,   "closed": "2026.12.07 16:27:00"},
+    {"side": "buy",  "lots": 0.03, "open": 3760.07, "close": 3763.40, "profit": 10.00,  "closed": "2026.12.07 16:26:58"},
+    {"side": "buy",  "lots": 0.03, "open": 3774.76, "close": 3764.97, "profit": -29.37, "closed": "2026.12.07 14:50:29"},
+    {"side": "buy",  "lots": 0.03, "open": 3774.77, "close": 3764.97, "profit": -29.40, "closed": "2026.12.07 14:50:29"},
+    {"side": "sell", "lots": 0.03, "open": 3770.04, "close": 3756.21, "profit": 41.50,  "closed": "2026.12.07 08:57:42"},
+    {"side": "sell", "lots": 0.03, "open": 3770.24, "close": 3755.72, "profit": 43.55,  "closed": "2026.12.07 08:56:41"},
+    {"side": "sell", "lots": 0.02, "open": 3770.24, "close": 3755.39, "profit": 29.69,  "closed": "2026.12.07 08:54:16"},
+    {"side": "sell", "lots": 0.02, "open": 3771.28, "close": 3779.30, "profit": -16.04, "closed": "2026.12.07 06:02:14"},
+    {"side": "sell", "lots": 0.02, "open": 3769.29, "close": 3779.30, "profit": -20.03, "closed": "2026.12.07 06:02:14"},
+    {"side": "sell", "lots": 0.02, "open": 3769.02, "close": 3779.30, "profit": -20.57, "closed": "2026.12.07 06:02"}
+  ],
+  "screen_totals": {"profit": 69.50, "balance": 5005.66}
+}

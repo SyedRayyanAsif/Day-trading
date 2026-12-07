@@ -1,0 +1,8 @@
+{
+  "_note": "COMEX gold futures (Yahoo GC=F) as observed in the data: week opens Sunday 18:00 New York, one hour break 17:00 to 18:00 Monday to Thursday, closes Friday 17:00. Used only to validate Yahoo data, never for the broker.",
+  "tz": "America/New_York",
+  "open_hour": 18,
+  "break_start": 17,
+  "break_end": 18,
+  "holidays": []
+}

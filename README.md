@@ -6,7 +6,19 @@ A planned, test driven XAUUSD analysis and risk assistant for a FundedGrowX 2-st
 * Default decision is NO TRADE.
 * The risk engine is deterministic code and fails closed when a rule is unknown.
 
-Current status: Phase 3 (architecture plan) written, no code yet. See `docs/PHASE3_ARCHITECTURE.md`.
+Current status: Phase 4 (data layer) built. See `docs/PHASE3_ARCHITECTURE.md` for the plan.
+
+```bash
+python3 -m unittest discover -s tests -t .            # 46 offline tests
+python3 -m xauusd.cli fetch-yahoo --symbol GC=F --tf M5 --range 5d
+python3 -m xauusd.cli import-csv FILE --source broker --tf M5 --tz UTC --point 0.01
+python3 -m xauusd.cli validate --symbol GC=F --source yahoo --tf H1
+python3 -m xauusd.cli stats
+python3 -m xauusd.cli clock
+python3 -m xauusd.cli config-check
+```
+
+Standard library only, Python 3.9 or newer. Configuration values carry a status (unknown, assumed, inferred, stated, verified) and the code fails closed when a value is not trusted enough.
 
 `vendor/day-trader-skill/` is an untouched copy of the original MIT licensed US stock skill pack, kept for reference and reuse of patterns.
 

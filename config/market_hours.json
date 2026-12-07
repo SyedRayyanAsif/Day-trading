@@ -1,0 +1,8 @@
+{
+  "_note": "ASSUMED spot gold hours in New York time, NOT confirmed with FundedGrowX. Add closed dates (YYYY-MM-DD, New York local date) to holidays yourself; none are invented here.",
+  "tz": "America/New_York",
+  "open_hour": 17,
+  "break_start": 17,
+  "break_end": 18,
+  "holidays": []
+}
