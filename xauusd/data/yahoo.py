@@ -26,7 +26,8 @@ def build_url(symbol: str, tf: str, rng: str, host: str = HOSTS[0]) -> str:
 
 
 def parse_chart(doc: dict, tf: str, now: Optional[float] = None) -> Tuple[dict, List[Candle]]:
-    """Candles from a chart JSON. Rows with a missing price and the bar still forming at `now` are dropped."""
+    """Candles from a chart JSON. Dropped: rows with a missing price, the bar still forming at `now`, and the
+    live-quote row Yahoo appends whose timestamp is not on the timeframe grid."""
     chart = doc.get("chart", {})
     if chart.get("error"):
         raise DataError("Yahoo error: %s" % (chart["error"].get("description") or chart["error"]))
@@ -43,6 +44,8 @@ def parse_chart(doc: dict, tf: str, now: Optional[float] = None) -> Tuple[dict, 
             continue
         if ts + n > now:
             continue                      # still forming: not a closed bar
+        if tf != "D1" and ts % n:
+            continue                      # Yahoo ends a series with a live-quote row off the bar grid, not a candle
         v = q.get("volume", [None] * len(res["timestamp"]))[i]
         out.append(Candle(int(ts), float(o), float(h), float(l), float(c), float(v or 0), None))
     return res.get("meta", {}), out

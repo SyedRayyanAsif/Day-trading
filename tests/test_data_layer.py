@@ -224,12 +224,21 @@ class TestYahoo(unittest.TestCase):
         self.assertTrue(all(x.ts + 300 <= now for x in c))
         self.assertEqual(c, [x for x in all_c if x.ts + 300 <= now])
 
+    def test_unaligned_live_quote_row_dropped(self):
+        d = {"chart": {"error": None, "result": [{"meta": {}, "timestamp": [1800, 2100, 2127],
+             "indicators": {"quote": [{"open": [1, 2, 3], "high": [2, 3, 4], "low": [1, 2, 3],
+                                       "close": [2, 3, 4], "volume": [1, 1, 1]}]}}]}}
+        _, c = yahoo.parse_chart(d, "M5", now=1e6)            # 2127 is not a multiple of 300
+        self.assertEqual([x.ts for x in c], [1800, 2100])
+        _, c = yahoo.parse_chart(self.doc("yahoo_GC_F_5m.json"), "M5", now=4e9)
+        self.assertTrue(all(x.ts % 300 == 0 for x in c))      # the real fixture ends with such a row
+
     def test_null_rows_skipped(self):
-        d = {"chart": {"error": None, "result": [{"meta": {}, "timestamp": [1000, 1300, 1600],
+        d = {"chart": {"error": None, "result": [{"meta": {}, "timestamp": [900, 1200, 1500],
              "indicators": {"quote": [{"open": [1, None, 3], "high": [2, None, 4], "low": [1, None, 3],
                                        "close": [2, None, 4], "volume": [5, None, 7]}]}}]}}
         _, c = yahoo.parse_chart(d, "M5", now=1e6)
-        self.assertEqual([x.ts for x in c], [1000, 1600])
+        self.assertEqual([x.ts for x in c], [900, 1500])
 
     def test_error_and_empty(self):
         with self.assertRaises(DataError):

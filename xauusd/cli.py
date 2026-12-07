@@ -20,6 +20,8 @@ from .data.clock import MarketClock
 from .data.csv_import import parse_csv
 from .data.store import CandleStore
 from .data.timeframes import resample
+from .mtf import active, build_context
+from .params import AnalysisParams
 from .data.validate import validate
 from .errors import ConfigError, DataError
 
@@ -85,6 +87,41 @@ def cmd_clock(a, store):
         print("next open: %s" % _fmt(clock.next_open(ts)))
 
 
+def cmd_analyze(a, store):
+    p = AnalysisParams.from_file(os.path.join(CFG, "analysis.json"))
+    clock = clock_for(a.source)
+    now = int(dt.datetime.now(dt.timezone.utc).timestamp())
+    tfs = a.tfs.split(",")
+    by_tf = {tf: store.get(a.symbol, a.source, tf, as_of=now)[-a.bars:] for tf in tfs}
+    ctx = build_context(by_tf, p, clock)
+    print("%s %s, closed bars as of %s. Source: %s (%s)." % (a.symbol, a.source, _fmt(now), a.source,
+          "futures, not your broker feed" if a.source.startswith("yahoo") else "check feed"))
+    for tf in tfs:
+        v = ctx.views.get(tf)
+        if not v:
+            continue
+        b = v["bias"]
+        pd = v["premium_discount"]
+        print("\n%s  close %.2f  trend %s  swing bias %s  ATR %.2f  RSI %.1f  EMA20/50 %.1f/%.1f" % (
+            tf, v["close"], v["trend"], b["bias"], v["atr"], v["rsi"], v["ema20"], v["ema50"] or 0))
+        if b["last_high"] and b["last_low"]:
+            print("   last swing high %.2f, low %.2f%s" % (b["last_high"].price, b["last_low"].price,
+                  ("  | %s (%.0f%% of range)" % (pd["zone"], pd["position"] * 100)) if pd else ""))
+        if v["breaks"]:
+            br = v["breaks"][-1]
+            print("   last break: %s %s through %.2f at %s" % (br.kind, br.direction, br.level, _fmt(br.ts_known)))
+        for z, st in active(v["fvgs"], by_tf[tf])[-2:]:
+            print("   open FVG %s %.2f to %.2f (%.0f%% filled)" % (z.direction, z.low, z.high, st["fill_fraction"] * 100))
+        for z, st in active(v["order_blocks"], by_tf[tf])[-2:]:
+            print("   open order block %s body %.2f to %.2f" % (z.direction, z.body_low, z.body_high))
+        if v["sweeps"]:
+            sw = v["sweeps"][-1]
+            print("   last sweep: %s %s %.2f at %s" % (sw.side, sw.level_kind, sw.level, _fmt(sw.ts_known)))
+    print("\nHigher timeframe direction: %s. Sides allowed: %s." % (ctx.htf_direction, ", ".join(ctx.allowed_sides) or "none (NO TRADE)"))
+    for n in ctx.notes:
+        print("  note: " + n)
+
+
 def cmd_config_check(a, store):
     ins = load_instrument(os.path.join(CFG, "instrument.json"))
     ch = load_challenge(os.path.join(CFG, "challenge_fundedgrowx.json"))
@@ -127,6 +164,12 @@ def main(argv=None) -> int:
     s.add_argument("--at")
     s.add_argument("--futures", action="store_true", help="use the COMEX futures hours instead of spot")
     s.set_defaults(fn=cmd_clock)
+    s = sub.add_parser("analyze")
+    s.add_argument("--symbol", default="GC=F")
+    s.add_argument("--source", default="yahoo")
+    s.add_argument("--tfs", default="H4,H1,M15,M5")
+    s.add_argument("--bars", type=int, default=1500, help="most recent closed bars per timeframe")
+    s.set_defaults(fn=cmd_analyze)
     sub.add_parser("config-check").set_defaults(fn=cmd_config_check)
     a = p.parse_args(argv)
     os.makedirs(os.path.dirname(a.db), exist_ok=True)
