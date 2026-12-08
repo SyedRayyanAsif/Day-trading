@@ -1,0 +1,269 @@
+{
+  "_note": "COPY of config/news.json for the research runs only: NFP, CPI and PCE are NOT required, because their 2025 and early 2026 release dates are not in the calendar. FOMC stays required. The research runs add a time of day skip instead (config/research.json). The live signal and the risk engine still use config/news.json. Phase 6 settings. Every value here is a decision or assumption, not a fact about the market, and each block carries its status. The windows are minutes before and after a scheduled release in which a new trade is blocked. 'required' classes must have fresh calendar coverage or the answer is UNKNOWN, which is treated as NO TRADE. Change anything you disagree with.",
+  "calendar_max_age_hours": {
+    "value": 24,
+    "status": "assumed",
+    "evidence": "schedules rarely change, speeches are added a few days ahead"
+  },
+  "manual_calendar_max_age_days": {
+    "value": 7,
+    "status": "assumed",
+    "evidence": "hand entered release dates are only as fresh as the day someone last checked them against a published schedule, so they go stale on their own and a refetch never renews them"
+  },
+  "source_timezones": {
+    "fed": {
+      "value": "America/New_York",
+      "status": "inferred",
+      "evidence": "the Fed calendar JSON gives clock times with no zone; the Board is in Washington"
+    },
+    "bea": {
+      "value": "America/New_York",
+      "status": "inferred",
+      "evidence": "the BEA schedule page gives clock times with no zone; BEA is in Washington"
+    }
+  },
+  "fomc_decision_time": {
+    "value": "2:00 p.m.",
+    "status": "inferred",
+    "evidence": "every 2026 FOMC Meeting entry in the Fed JSON is 2:00 p.m.; the 2027 meeting list gives dates only"
+  },
+  "classes": {
+    "FOMC": {
+      "title": "FOMC decision and press conference",
+      "before_min": 60,
+      "after_min": 90,
+      "required": true,
+      "status": "assumed"
+    },
+    "FOMC_MINUTES": {
+      "title": "FOMC minutes",
+      "before_min": 15,
+      "after_min": 45,
+      "required": false,
+      "status": "assumed"
+    },
+    "NFP": {
+      "title": "Employment Situation (payrolls, unemployment rate)",
+      "before_min": 30,
+      "after_min": 90,
+      "required": false,
+      "status": "assumed"
+    },
+    "CPI": {
+      "title": "Consumer Price Index",
+      "before_min": 30,
+      "after_min": 90,
+      "required": false,
+      "status": "assumed"
+    },
+    "PCE": {
+      "title": "Personal Income and Outlays (PCE prices)",
+      "before_min": 30,
+      "after_min": 60,
+      "required": false,
+      "status": "assumed"
+    },
+    "PPI": {
+      "title": "Producer Price Index",
+      "before_min": 15,
+      "after_min": 45,
+      "required": false,
+      "status": "assumed"
+    },
+    "GDP": {
+      "title": "Gross Domestic Product",
+      "before_min": 15,
+      "after_min": 45,
+      "required": false,
+      "status": "assumed"
+    },
+    "RETAIL_SALES": {
+      "title": "Retail sales",
+      "before_min": 15,
+      "after_min": 45,
+      "required": false,
+      "status": "assumed"
+    },
+    "CLAIMS": {
+      "title": "Weekly jobless claims",
+      "before_min": 10,
+      "after_min": 30,
+      "required": false,
+      "status": "assumed"
+    },
+    "BEIGE_BOOK": {
+      "title": "Beige Book",
+      "before_min": 10,
+      "after_min": 30,
+      "required": false,
+      "status": "assumed"
+    },
+    "FED_SPEECH": {
+      "title": "Fed speech, testimony or panel",
+      "before_min": 15,
+      "after_min": 45,
+      "required": false,
+      "status": "assumed"
+    }
+  },
+  "speech_coverage_days": {
+    "value": 7,
+    "status": "assumed",
+    "evidence": "speeches are published only a few days ahead, so the list is not complete further out"
+  },
+  "interpretation": {
+    "_note": "Which way a result above the forecast usually pushes gold. This is a rule of thumb about the dollar and rate expectations, not a law, and it is shown as interpretation only. 'in_line' is the width of the band treated as in line, in the unit of the figure you enter.",
+    "NFP": {
+      "above_forecast_gold": "bearish",
+      "in_line": 25,
+      "unit": "thousand jobs, headline payrolls change",
+      "status": "assumed"
+    },
+    "CPI": {
+      "above_forecast_gold": "bearish",
+      "in_line": 0.05,
+      "unit": "percentage points",
+      "status": "assumed"
+    },
+    "PPI": {
+      "above_forecast_gold": "bearish",
+      "in_line": 0.1,
+      "unit": "percentage points",
+      "status": "assumed"
+    },
+    "PCE": {
+      "above_forecast_gold": "bearish",
+      "in_line": 0.05,
+      "unit": "percentage points",
+      "status": "assumed"
+    },
+    "GDP": {
+      "above_forecast_gold": "bearish",
+      "in_line": 0.2,
+      "unit": "percentage points, annualized",
+      "status": "assumed"
+    },
+    "RETAIL_SALES": {
+      "above_forecast_gold": "bearish",
+      "in_line": 0.2,
+      "unit": "percent",
+      "status": "assumed"
+    },
+    "CLAIMS": {
+      "above_forecast_gold": "bullish",
+      "in_line": 10,
+      "unit": "thousand claims",
+      "status": "assumed"
+    }
+  },
+  "usd": {
+    "dxy_symbol": "DX-Y.NYB",
+    "yield_symbol": "^TNX",
+    "gold_symbol": "GC=F",
+    "dxy_lookback_hours": {
+      "value": 24,
+      "status": "assumed"
+    },
+    "dxy_flat_pct": {
+      "value": 0.15,
+      "status": "assumed",
+      "evidence": "moves smaller than this count as flat"
+    },
+    "yield_flat_pp": {
+      "value": 0.04,
+      "status": "assumed",
+      "evidence": "percentage points of yield over one day; Yahoo quotes the yield in percent (5.02 means 5.02%)"
+    },
+    "corr_hours": {
+      "value": 120,
+      "status": "assumed"
+    },
+    "corr_min_bars": {
+      "value": 40,
+      "status": "assumed"
+    },
+    "max_stale_hours": {
+      "value": 30,
+      "status": "assumed",
+      "evidence": "a weekend gap is longer, so the context says when it is old"
+    }
+  },
+  "headlines": {
+    "symbols": [
+      "GC=F",
+      "DX-Y.NYB"
+    ],
+    "keyword_tags": {
+      "_note": "Plain word matching on the headline and summary, not sentiment. Expect misses and false hits.",
+      "fed": [
+        "fed",
+        "federal reserve",
+        "fomc",
+        "powell",
+        "warsh",
+        "rate cut",
+        "rate hike",
+        "interest rate",
+        "rates"
+      ],
+      "jobs": [
+        "payroll",
+        "payrolls",
+        "nonfarm",
+        "jobs report",
+        "unemployment",
+        "jobless",
+        "employment",
+        "labor market"
+      ],
+      "inflation": [
+        "cpi",
+        "inflation",
+        "pce",
+        "ppi",
+        "consumer prices"
+      ],
+      "usd_yields": [
+        "dollar",
+        "dxy",
+        "treasury",
+        "yield",
+        "yields"
+      ],
+      "geopolitics": [
+        "war",
+        "ceasefire",
+        "sanction",
+        "sanctions",
+        "tariff",
+        "tariffs",
+        "iran",
+        "russia",
+        "ukraine",
+        "israel",
+        "china",
+        "taiwan",
+        "middle east",
+        "missile",
+        "strike"
+      ],
+      "politics": [
+        "trump",
+        "white house",
+        "congress",
+        "election",
+        "shutdown",
+        "debt ceiling",
+        "senate"
+      ],
+      "gold_demand": [
+        "central bank",
+        "etf",
+        "safe haven",
+        "safe-haven",
+        "bullion",
+        "gold price"
+      ]
+    }
+  }
+}

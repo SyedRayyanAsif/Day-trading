@@ -84,7 +84,7 @@ class TestBacktestConfig(unittest.TestCase):
 
     def test_with_values_copies_checks_and_keeps_the_original(self):
         r2 = RISK.with_values(risk_per_trade_pct=1.0)
-        self.assertEqual((r2.risk_per_trade_pct, RISK.risk_per_trade_pct), (1.0, 0.7))
+        self.assertEqual((r2.risk_per_trade_pct, RISK.risk_per_trade_pct), (1.0, 0.5))
         self.assertEqual(r2.status("risk_per_trade_pct"), RISK.status("risk_per_trade_pct"))
         self.assertNotEqual(r2.fingerprint(), RISK.fingerprint())
         self.assertEqual(r2.max_open_ideas, RISK.max_open_ideas)

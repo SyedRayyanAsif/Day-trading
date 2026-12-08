@@ -129,13 +129,13 @@ def coverage_gaps(ns: NewsStore, news_cfg, start: int, end: int) -> List[str]:
     return out
 
 
-def load_context(db: str, symbol: str, source: str, spread: float, end_ts: int, history: bool = True) -> Context:
+def load_context(db: str, symbol: str, source: str, spread: float, end_ts: int, history: bool = True, news_config: str = "news.json") -> Context:
     cfgdir = signals_cli.CFG
     cfg = SignalConfig.from_file(os.path.join(cfgdir, "signals.json"))
     params = AnalysisParams.from_file(os.path.join(cfgdir, "analysis.json"))
     ins = load_instrument(os.path.join(cfgdir, "instrument.json"))
     chal = load_challenge(os.path.join(cfgdir, "challenge_fundedgrowx.json"))
-    news_cfg = load_news_config(os.path.join(cfgdir, "news.json"))
+    news_cfg = load_news_config(os.path.join(cfgdir, news_config))
     clock = MarketClock.from_file(os.path.join(cfgdir, "market_hours_dukascopy.json"))
     market = CandleStore(db)
     series = Series.load(market, symbol, source, clock, end_ts)
