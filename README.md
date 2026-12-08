@@ -34,6 +34,7 @@ python3 -m xauusd.cli challenge status                # NOT_STARTED to FUNDED; p
 python3 -m xauusd.cli size --stop 8                   # the largest lot size that fits every limit for a stop 8 points away
 python3 -m xauusd.cli risk-check --spread 0.6         # the signal, then BLOCKED or RISK CHECK PASSED with a size ceiling (never an approval)
 python3 -m xauusd.cli research select   # Phase 10: also research scan-signal and research test (once)
+python3 gold.py   # live BUY / SELL / NO TRADE with entry, SL, TP, lot (docs/GOLD.md); --once answers once
 python3 -m xauusd.cli paper check --strategy range_breakout --tp 1.5 --hold 60 --refresh   # Phase 10 paper mode, also paper weekly
 python3 -m xauusd.cli backtest --period dev --workers 4 --sensitivity --rescan-spreads 0.3,0.8   # Phase 9: also --period validation
 python3 -m xauusd.cli backtest --period final         # ONCE, on frozen code and settings. A second run is refused

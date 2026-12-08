@@ -1,0 +1,19 @@
+{
+  "_note": "Settings of the `gold` command (python3 gold.py). It only PROPOSES trades, it never places an order. Each value carries its status. The strategies and their take profit and time exit are the ones in docs/PHASE10_RESEARCH.md: none of them is proven profitable.",
+  "account_balance": {"value": 5000.0, "status": "stated", "evidence": "the evaluation account size. The lot is sized on this fixed number, not on paper results"},
+  "risk_pct": {"value": 0.5, "status": "stated", "evidence": "the user asked for 0.5 percent risk per trade on 2026-12-08"},
+  "max_lot": {"value": 0.04, "status": "stated", "evidence": "the user asked that the lot is never above 0.04"},
+  "max_losses_per_day": {"value": 2, "status": "stated", "evidence": "the user asked to stop for the day after 2 losses. A day is a UTC day, a loss is a trade that ended below zero"},
+  "strategies": {
+    "value": [
+      {"name": "current_signal", "tp_r": 1.5, "hold_min": 240},
+      {"name": "range_breakout", "tp_r": 1.5, "hold_min": 60}
+    ],
+    "status": "assumed",
+    "evidence": "checked in this order, the first setup wins. The take profit in R (a multiple of the stop distance) and the time exit are each strategy's best setting on the older data of the research (docs/PHASE10_RESEARCH.md)"
+  },
+  "check_every_s": {"value": 60, "status": "assumed", "evidence": "seconds between checks while the command runs"},
+  "price_refresh_every_s": {"value": 120, "status": "assumed", "evidence": "seconds between downloads of the last two days of M1 prices while the window is open or a trade is open. About 300 requests a day, the free Twelve Data plan allows 800"},
+  "calendar_refresh_hours": {"value": 6, "status": "assumed", "evidence": "hours between refreshes of the Fed and BEA release calendar and the dollar context"},
+  "history_days": {"value": 120, "status": "assumed", "evidence": "days of M1 prices downloaded the first time, enough for the 1500 hourly bars the signal engine reads"}
+}

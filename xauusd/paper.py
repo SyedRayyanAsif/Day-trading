@@ -88,17 +88,25 @@ def idea_dict(i: ID.Idea) -> dict:
     return {k: v for k, v in i.__dict__.items()}
 
 
-def lots_for(ins, cfg: ResearchConfig, balance: float, stop_points: float) -> Dict[str, Any]:
-    """Lots rounded DOWN to the lot grid so the loss at the stop stays inside the budget, with the budget, or why not."""
+def lots_for(ins, cfg: ResearchConfig, balance: float, stop_points: float, risk_pct: Optional[float] = None,
+             max_lot: Optional[float] = None) -> Dict[str, Any]:
+    """Lots rounded DOWN to the lot grid so the loss at the stop stays inside the budget, with the budget, or why not.
+    `risk_pct` replaces the research setting, and `max_lot` is a hard cap on the lots (the loss is then below the budget)."""
     f = ins.fields
-    budget = round(balance * cfg.risk_pct / 100.0, 2)
+    budget = round(balance * (cfg.risk_pct if risk_pct is None else risk_pct) / 100.0, 2)
     try:
         r = sizing.size_trade(stop_points + cfg.spread / 2.0, tick_size=f["tick_size"]["value"], tick_value_per_lot=f["tick_value_per_lot"]["value"],
                               min_lot=f["min_lot"]["value"], lot_step=f["lot_step"]["value"], slippage_points=cfg.stop_slip,
                               commission_per_lot=f["commission_per_lot_round_turn"]["value"], limits=[sizing.Limit("risk", max_loss=budget)])
     except ValueError as exc:
         return {"budget_usd": budget, "lots": 0.0, "note": str(exc)}
-    return {"budget_usd": budget, "lots": r.lots, "loss_at_lots_usd": r.loss_at_lots, "note": r.reason}
+    lots, loss, note = r.lots, r.loss_at_lots, r.reason
+    if max_lot is not None and lots > max_lot:
+        step = f["lot_step"]["value"]
+        capped = round(int(max_lot / step + 1e-9) * step, 8)
+        loss = round(loss * capped / lots, 2) if lots else loss
+        lots, note = capped, "capped at the maximum lot %s" % capped
+    return {"budget_usd": budget, "lots": lots, "loss_at_lots_usd": loss, "note": note}
 
 
 def recent_series(store, symbol: str, source: str, now: int) -> Series:
@@ -133,7 +141,8 @@ def settle(book: Book, series: Series, clock, cfg: ResearchConfig, now: int) -> 
 
 
 def check(book: Book, series: Series, clock, cfg: ResearchConfig, ins, strategy: str, tp_r: Optional[float], hold_min: int, now: int,
-          signal_idea: Optional[ID.Idea] = None) -> Dict[str, Any]:
+          signal_idea: Optional[ID.Idea] = None, risk_pct: Optional[float] = None, max_lot: Optional[float] = None,
+          balance: Optional[float] = None, extra_block: Optional[Any] = None) -> Dict[str, Any]:
     """One check of the strategy at `now`. Logs it, and opens a paper trade when there is a signal. Returns the logged line."""
     m1 = series.bars["M1"]
     base = {"checked_ts": now, "checked": iso(now), "strategy": strategy, "tp_r": "native" if tp_r is None else tp_r, "hold_min": hold_min}
@@ -172,8 +181,17 @@ def check(book: Book, series: Series, clock, cfg: ResearchConfig, ins, strategy:
     stop = idea.stop_price if idea.stop_price is not None else (last.close - d if buy else last.close + d)
     target = (last.close + tp_r * d if buy else last.close - tp_r * d) if tp_r is not None else idea.target_price
     entry = last.close + h if buy else last.close - h
-    balance = book.balance(cfg.start_balance)
-    sz = lots_for(ins, cfg, balance, d)
+    if extra_block is not None:
+        why = extra_block(now, hold_min)                                   # e.g. the live news calendar: a reason to stand aside, or None
+        if why:
+            return say("NO TRADE", why)
+    if balance is None:
+        balance = book.balance(cfg.start_balance)
+    sz = lots_for(ins, cfg, balance, d, risk_pct, max_lot)
+    if max_lot is not None and sz["lots"] <= 0:
+        return say("NO TRADE", "the stop is too wide for the risk budget at the smallest lot: %s" % sz["note"])
+    if max_lot is not None and sz.get("loss_at_lots_usd"):
+        sz["budget_usd"] = sz["loss_at_lots_usd"]                          # the real risk after rounding and the cap
     op = {"id": "paper-%d" % idea.as_of, "strategy": strategy, "idea": idea_dict(idea), "tp_r": tp_r, "hold_min": hold_min, "budget_usd": sz["budget_usd"], "lots": sz["lots"]}
     book.set_open(op)
     return say(idea.side.upper(), "%s signal" % strategy, idea_ts=idea.as_of, entry=round(entry, 3), stop=round(stop, 3), target=None if target is None else round(target, 3),
