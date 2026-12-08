@@ -142,7 +142,8 @@ def settle(book: Book, series: Series, clock, cfg: ResearchConfig, now: int) -> 
 
 def check(book: Book, series: Series, clock, cfg: ResearchConfig, ins, strategy: str, tp_r: Optional[float], hold_min: int, now: int,
           signal_idea: Optional[ID.Idea] = None, risk_pct: Optional[float] = None, max_lot: Optional[float] = None,
-          balance: Optional[float] = None, extra_block: Optional[Any] = None) -> Dict[str, Any]:
+          balance: Optional[float] = None, extra_block: Optional[Any] = None, sizer: Optional[Any] = None,
+          max_stop: Optional[float] = None, tp_min_dist: Optional[float] = None) -> Dict[str, Any]:
     """One check of the strategy at `now`. Logs it, and opens a paper trade when there is a signal. Returns the logged line."""
     m1 = series.bars["M1"]
     base = {"checked_ts": now, "checked": iso(now), "strategy": strategy, "tp_r": "native" if tp_r is None else tp_r, "hold_min": hold_min}
@@ -179,6 +180,10 @@ def check(book: Book, series: Series, clock, cfg: ResearchConfig, ins, strategy:
     buy = idea.side == "buy"
     d = idea.stop_dist if idea.stop_dist is not None else abs(last.close - idea.stop_price)
     stop = idea.stop_price if idea.stop_price is not None else (last.close - d if buy else last.close + d)
+    if max_stop is not None and d > max_stop:
+        return say("NO TRADE", "the stop (%.2f) is wider than the allowed maximum (%.2f)" % (d, max_stop))
+    if tp_r is not None and tp_min_dist is not None and tp_r * d < tp_min_dist:
+        tp_r = tp_min_dist / d                                             # the target is never closer than the minimum distance
     target = (last.close + tp_r * d if buy else last.close - tp_r * d) if tp_r is not None else idea.target_price
     entry = last.close + h if buy else last.close - h
     if extra_block is not None:
@@ -187,14 +192,14 @@ def check(book: Book, series: Series, clock, cfg: ResearchConfig, ins, strategy:
             return say("NO TRADE", why)
     if balance is None:
         balance = book.balance(cfg.start_balance)
-    sz = lots_for(ins, cfg, balance, d, risk_pct, max_lot)
-    if max_lot is not None and sz["lots"] <= 0:
+    sz = sizer(d) if sizer is not None else lots_for(ins, cfg, balance, d, risk_pct, max_lot)
+    if (max_lot is not None or sizer is not None) and sz["lots"] <= 0:
         return say("NO TRADE", "the stop is too wide for the risk budget at the smallest lot: %s" % sz["note"])
-    if max_lot is not None and sz.get("loss_at_lots_usd"):
+    if (max_lot is not None or sizer is not None) and sz.get("loss_at_lots_usd"):
         sz["budget_usd"] = sz["loss_at_lots_usd"]                          # the real risk after rounding and the cap
     op = {"id": "paper-%d" % idea.as_of, "strategy": strategy, "idea": idea_dict(idea), "tp_r": tp_r, "hold_min": hold_min, "budget_usd": sz["budget_usd"], "lots": sz["lots"]}
     book.set_open(op)
-    return say(idea.side.upper(), "%s signal" % strategy, idea_ts=idea.as_of, entry=round(entry, 3), stop=round(stop, 3), target=None if target is None else round(target, 3),
+    return say(idea.side.upper(), "%s signal" % strategy, tp_r_used=None if tp_r is None else round(tp_r, 3), idea_ts=idea.as_of, entry=round(entry, 3), stop=round(stop, 3), target=None if target is None else round(target, 3),
                stop_points=round(d, 2), risk_usd=sz["budget_usd"], lots=sz["lots"], lots_note=sz["note"], valid_until=iso(idea.as_of + 300),
                hold_until=iso(idea.as_of + 60 + hold_min * 60), price_now=last.close)
 

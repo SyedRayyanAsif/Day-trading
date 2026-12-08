@@ -5,8 +5,8 @@
 
 It only PROPOSES. It never places, changes or closes an order. One trade is shown at a time (the next setup waits until the shown trade
 would have ended by its stop, target or time exit, judged from the stored prices). The news block stays on (config/news.json, fail
-closed) and the command stands aside for the rest of the UTC day after two losses. Lots are sized for 0.5 percent of the account at the
-stop, rounded down, never above 0.04 (config/gold.json). Settings and their status: config/gold.json.
+closed) and the command stands aside for the rest of the UTC day after two losses. The stop is at most 100 pips, the target at least 100 pips,
+the lot 0.05 or 0.04 (config/gold.json). Settings and their status: config/gold.json.
 
 State is kept in state/gold/ (every check, every finished trade). Needs TWELVEDATA_API_KEY in the environment."""
 from __future__ import annotations
@@ -46,8 +46,12 @@ class GoldConfig:
         try:
             v = {k: raw[k]["value"] for k in raw if not k.startswith("_")}
             self.balance = float(v["account_balance"])
-            self.risk_pct = float(v["risk_pct"])
-            self.max_lot = float(v["max_lot"])
+            self.pip = float(v["pip_size"])
+            self.sl_max_pips = float(v["sl_max_pips"])
+            self.tp_min_pips = float(v["tp_min_pips"])
+            self.lot_min = float(v["lot_min"])
+            self.lot_max = float(v["lot_max"])
+            self.risk_cap_pct = float(v["risk_cap_pct"])
             self.max_losses = int(v["max_losses_per_day"])
             self.strategies = [(s["name"], float(s["tp_r"]), int(s["hold_min"])) for s in v["strategies"]]
             self.check_every = int(v["check_every_s"])
@@ -56,7 +60,8 @@ class GoldConfig:
             self.history_days = int(v["history_days"])
         except (KeyError, TypeError, ValueError) as exc:
             raise ConfigError("config/gold.json is malformed: %s" % exc)
-        if not (0 < self.risk_pct <= 2 and 0 < self.max_lot <= 100 and self.max_losses >= 1 and self.strategies and self.balance > 0):
+        if not (0 < self.pip <= 1 and 0 < self.sl_max_pips and 0 < self.tp_min_pips and 0 < self.lot_min <= self.lot_max <= 100 and 0 < self.risk_cap_pct <= 5
+                and self.max_losses >= 1 and self.strategies and self.balance > 0):
             raise ConfigError("config/gold.json has a value out of range")
         for name, tp, hold in self.strategies:
             if name not in list(ID.STRATEGIES) + ["current_signal"] or tp <= 0 or hold <= 0:
@@ -75,12 +80,31 @@ def hhmm(ts: int, tz) -> str:
     return dt.datetime.fromtimestamp(ts, tz).strftime("%H:%M")
 
 
-def render_trade(doc: dict, now: int, tz) -> str:
-    """Only: the side, entry, SL, TP, lot and how long the signal is valid."""
+def render_trade(doc: dict, now: int, tz, pip: float = 0.10) -> str:
+    """Only: the side, entry, SL, TP, lot and how long the signal is valid. Pips and the ratio are in brackets."""
     until = doc["idea_ts"] + VALID_S
     mins = max(0, int((until - now + 59) // 60))
-    return "\n".join([doc["decision"], "  entry  %.2f" % doc["entry"], "  SL     %.2f" % doc["stop"], "  TP     %.2f" % doc["target"],
+    sl_pips = doc["stop_points"] / pip
+    ratio = doc.get("tp_r_used") or 0.0
+    return "\n".join([doc["decision"], "  entry  %.2f" % doc["entry"], "  SL     %.2f  (%.0f pips)" % (doc["stop"], sl_pips),
+                      "  TP     %.2f  (%.0f pips, 1:%.1f)" % (doc["target"], sl_pips * ratio, ratio),
                       "  lot    %.2f" % doc["lots"], "  valid  until %s (%d min left)" % (hhmm(until, tz), mins)])
+
+
+def make_sizer(g: "GoldConfig", rcfg: ResearchConfig, ins):
+    """The lot is 0.05 when the loss at the stop fits the risk cap, else 0.04, else no trade. The loss counts the stop, half the spread and the stop slip."""
+    f = ins.fields
+    usd_per_point = f["tick_value_per_lot"]["value"] / f["tick_size"]["value"]
+    cap = round(g.balance * g.risk_cap_pct / 100.0, 2)
+
+    def size(d: float) -> Dict[str, Any]:
+        per_lot = (d + rcfg.spread / 2.0 + rcfg.stop_slip) * usd_per_point
+        for lots in (g.lot_max, g.lot_min):
+            loss = round(lots * per_lot + 1e-9, 2)
+            if loss <= cap:
+                return {"budget_usd": cap, "lots": lots, "loss_at_lots_usd": loss, "note": "%s lots, the loss at the stop is $%.2f" % (lots, loss)}
+        return {"budget_usd": cap, "lots": 0.0, "note": "even %s lots would lose more than the cap of $%.2f at this stop" % (g.lot_min, cap)}
+    return size
 
 
 def alert() -> None:
@@ -188,6 +212,7 @@ def cycle(a, g: GoldConfig, store, book: P.Book, rcfg: ResearchConfig, ins, cloc
     if not P.allowed(rcfg, clock, now):
         return Result("NO TRADE", why="outside the trading window", closed=closed)
     block = news_block(a, news_cfg)
+    sizer = make_sizer(g, rcfg, ins)
     stale = None
     for name, tp, hold in g.strategies:
         sig = None
@@ -200,8 +225,8 @@ def cycle(a, g: GoldConfig, store, book: P.Book, rcfg: ResearchConfig, ins, cloc
                     st = block(now, hold)
                     stale = stale or (st if st and "out of date" in st else None)
                 continue
-        doc = P.check(book, series, clock, rcfg, ins, name, tp, hold, now, signal_idea=sig, risk_pct=g.risk_pct, max_lot=g.max_lot,
-                      balance=g.balance, extra_block=block if name != "current_signal" else None)
+        doc = P.check(book, series, clock, rcfg, ins, name, tp, hold, now, signal_idea=sig, sizer=sizer, max_stop=g.sl_max_pips * g.pip,
+                      tp_min_dist=g.tp_min_pips * g.pip, extra_block=block if name != "current_signal" else None)
         if doc["decision"] in ("BUY", "SELL"):
             return Result("TRADE", doc=doc, loud=False, closed=closed)
         if "out of date" in doc.get("reason", ""):
@@ -231,7 +256,7 @@ def cmd_once(a, store):
     book = P.Book(a.state)
     r = cycle(a, g, store, book, rcfg, ins, clock, news_cfg, int(time.time()))
     if r.kind == "TRADE":
-        print(render_trade(r.doc, int(time.time()), terminal_tz()))
+        print(render_trade(r.doc, int(time.time()), terminal_tz(), g.pip))
     else:
         print("NO TRADE" + (" (%s)" % r.why if r.loud else ""))
     return 0
@@ -270,7 +295,7 @@ def cmd_watch(a, store):
                 if key != shown:
                     shown = key
                     alert()
-                    print("\n%s  %s\n" % (stamp, render_trade(r.doc, now, tz)), flush=True)
+                    print("\n%s  %s\n" % (stamp, render_trade(r.doc, now, tz, g.pip)), flush=True)
             elif r.kind == "STOPPED":
                 if shown != "stopped:" + dt.datetime.fromtimestamp(now, UTC).date().isoformat():
                     shown = "stopped:" + dt.datetime.fromtimestamp(now, UTC).date().isoformat()
