@@ -21,7 +21,7 @@ from .backtest.series import Series
 from .data.timeframes import Candle
 from .research import ideas as ID
 from .research.config import ResearchConfig
-from .research.sim import UNRESOLVED, allowed, costs_of, fill_why
+from .research.sim import UNRESOLVED, allowed, costs_of, fill_why  # noqa: F401  (allowed is used by paper_cli)
 from .risk import sizing
 
 UTC = dt.timezone.utc

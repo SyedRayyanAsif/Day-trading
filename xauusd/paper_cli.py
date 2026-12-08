@@ -30,6 +30,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 STATE = os.path.join(ROOT, "state", "paper")
 REPORTS = os.path.join(ROOT, "reports")
 NATIVE = study.NATIVE
+_LAST = [0]
 
 
 def _setup(a):
@@ -76,8 +77,10 @@ def one_check(a, store, now: int) -> int:
     ins = load_instrument(os.path.join(CFG, "instrument.json"))
     clock = MarketClock.from_file(os.path.join(CFG, "market_hours_dukascopy.json"))
     book = P.Book(a.state)
-    if a.refresh:
-        _refresh(a)
+    if a.refresh and (now - _LAST[0] >= a.refresh_every or not _LAST[0]):
+        if book.open() or P.allowed(cfg, clock, now):                    # outside the trading window nothing new can start, so no request is spent
+            _refresh(a)
+            _LAST[0] = now
     series = P.recent_series(store, a.symbol, a.source, now)
     done = P.settle(book, series, clock, cfg, now)
     if done:
@@ -160,6 +163,7 @@ def register(sub) -> None:
         s.add_argument("--tp", default="2.0", help="take profit in R, or native (current signal only), used with --strategy")
         s.add_argument("--hold", default="120", help="time exit in minutes, used with --strategy")
         s.add_argument("--refresh", action="store_true")
+        s.add_argument("--refresh-every", type=int, default=180, help="seconds between downloads while running (the free plan allows 800 requests a day)")
         s.add_argument("--at", default=None, help="check as of this epoch second (for tests and replays)")
         if name == "run":
             s.add_argument("--every", type=int, default=60)
