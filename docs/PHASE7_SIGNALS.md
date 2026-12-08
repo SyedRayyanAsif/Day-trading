@@ -4,7 +4,7 @@
 
 It answers one question on demand: is there a BUY, a SELL or NO TRADE on XAUUSD right now, and why. NO TRADE is the default and the most common answer.
 
-It proposes. It never places an order, it does not size a trade, it does not check a trade against the account rules, and nothing it prints is approved. Sizing and the account rules are Phase 8, approval is Phase 10, and the proposal says all of that in its own status line. The score it prints is a checklist with untested weights, not a probability, and the win probability field says "not calibrated" because no backtest exists yet (Phase 9).
+It proposes. It never places an order, it does not size a trade, it does not check a trade against the account rules, and nothing it prints is approved. Sizing and the account rules are Phase 8 (`risk-check` runs this engine and then that one), approval is Phase 10, and the proposal says all of that in its own status line. The score it prints is a checklist with untested weights, not a probability, and the win probability field says "not calibrated" because no backtest exists yet (Phase 9).
 
 ## Command
 
@@ -97,7 +97,7 @@ You said that on the $5,000 account you usually trade 0.06 or 0.08 lots in total
 | 4.7 points (the test story, worst edge of the entry zone, spread included) | $28 (0.57%) | $38 (0.75%) |
 | 8 points | $48 (0.96%) | $64 (1.28%) |
 
-The provisional plan risks 0.5 percent ($25) per trade. At 0.08 lots a stop of more than about 3 points already exceeds that (about 4 points at 0.06 lots), and an 8 point stop at 0.08 lots risks about 1.3 percent. Phase 8 will size trades from the stop, so it will either give you fewer lots than you are used to or the 0.5 percent has to be raised. That is your decision, and I have not changed anything. The daily loss limit is 5 percent, so two full losses at 0.08 lots with 8 point stops would use about 2.6 percent of it.
+The provisional plan risks 0.5 percent ($25) per trade. At 0.08 lots a stop of more than about 3 points already exceeds that (about 4 points at 0.06 lots), and an 8 point stop at 0.08 lots risks about 1.3 percent. Phase 8 now sizes trades from the stop (`docs/PHASE8_RISK.md` has the table), so it gives you fewer lots than you are used to unless the 0.5 percent is raised. That is your decision, and I have not changed anything. The daily loss limit is 5 percent, so two full losses at 0.08 lots with 8 point stops would use about 2.6 percent of it.
 
 ## Smoke replay on stored data
 
@@ -129,6 +129,6 @@ Read this as "it runs, and it is selective", not as performance. It used the ass
 * Every gate is tested at its boundary and in its fail closed direction, and a failed gate is shown to produce no candidates at all.
 * The settings loader is tested for every kind of malformed value.
 
-Together they hold 140 tests (the whole suite is 383, passing on Python 3.9 and 3.13).
+Together they hold 140 tests (the whole suite held 383 at Phase 7, the README has the current count).
 
 Mutation check: I made 208 deliberate changes to the new code (rounding, fills, stops, targets, every gate and its boundary, the retest and trigger rules, the closed bar rule, candidate choice, every score component, the settings loader and the command) and ran the tests against each. The first run missed 23 of them. Eighteen were real gaps and are now tests: float noise in the rounding, a zero stop distance, a reward to risk exactly at the minimum, a pullback low from before the zone existed, the known time of gaps and sweeps, equal EMAs and a flat MACD for a sell, the watched zone list, the M1 window and target reference price, a pullback below the block, the daily chart being read, the percentage of balance and the news horizon. All are now caught. Five survivors are equivalent and left as they are: a duplicate guard that a second guard already covers (`proposal built past a failed gate`), a score band edge where the score is continuous across it, NaN and infinity checks that every bounded setting already refuses by its range, and the command trimming M1 bars that the engine trims again itself. The same check on the Phase 6 hardening (24 changes) missed three, which are now tests too.

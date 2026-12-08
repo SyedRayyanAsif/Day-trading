@@ -78,7 +78,7 @@ How it behaves:
 
 ## What is stored
 
-Source `twelvedata`, symbol `XAUUSD`. M1 closed candles labelled by bar open in UTC, other timeframes built from them. Volume is 0.0 and spread is unknown, because the feed has neither. H4 and D1 start at 00:00 UTC until the terminal's own open time is known.
+Source `twelvedata`, symbol `XAUUSD`. M1 closed candles labelled by bar open in UTC, other timeframes built from them. Volume is 0.0 and spread is unknown, because the feed has neither. The stored H4 and D1 start at 00:00 UTC, which is not where the terminal draws them (it opens them when the market opens, 18:00 New York time, so 23:00 UTC in winter and 22:00 UTC in summer, `docs/PHASE7_SIGNALS.md`). The signal engine does not read the stored H4 and D1: it builds its own from H1 at the market open, so `--build H4,D1` is no longer needed for it.
 
 ## The Google snapshot you sent
 

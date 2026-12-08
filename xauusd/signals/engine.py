@@ -285,6 +285,7 @@ def _proposal(c: CandidateReport, inp: Inputs, cfg: SignalConfig, views: Dict[st
                   "rule": "place only while the terminal price is inside this zone"},
         "stop": g.stop, "take_profit": g.target, "target_level": round(g.target_level, 2),
         "stop_distance_points": round(g.risk, 2),
+        "risk_worst_points": g.risk_worst, "risk_worst_note": "points from the worst fill (far edge of the entry zone, spread paid) to the stop, unrounded. Phase 8 sizes from this",
         "reward_risk": {"at_feed_price": round(g.rr, 2), "at_worst_edge": round(g.rr_worst, 2), "needed": cfg.min_rr,
                         "note": "after the spread, to the first structural target"},
         "lots": None, "lots_note": "not sized here. The risk engine (Phase 8) sizes it, nothing in this proposal is an approved size",

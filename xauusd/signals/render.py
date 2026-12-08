@@ -63,7 +63,7 @@ def render(d: Decision, terminal_tz: Optional[str] = None) -> str:
         out.append("  take profit      %.2f   first structural target %.2f" % (p["take_profit"], p["target_level"]))
         rr = p["reward_risk"]
         out.append("  reward to risk   %.2f at the worst edge of the entry zone, %.2f at the feed price (needs %.2f)" % (rr["at_worst_edge"], rr["at_feed_price"], rr["needed"]))
-        out.append("  lots             not sized. %s" % p["lots_note"])
+        out.append("  lots             %s" % p["lots_note"])
         for l in p["indicative_loss_at_stop"]:
             pct = "" if l["pct_of_balance"] is None else " = %.2f%% of the balance" % l["pct_of_balance"]
             out.append("    for reference, %.2f lots would lose about $%.2f at the stop%s" % (l["lots"], l["loss_at_stop_usd"], pct))

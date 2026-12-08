@@ -1,0 +1,22 @@
+{
+  "_note": "Phase 8 risk settings. Every number is a provisional internal limit (status assumed) taken from docs/PHASE3_ARCHITECTURE.md section 3.5, chosen before any result and always tighter than the firm's published limits. They can be changed, but only on purpose: a change shows in the fingerprint on every verdict. None of this approves a trade. It decides whether a proposal may even be considered, and how many lots it may carry at most.",
+
+  "risk_per_trade_pct": {"value": 0.5, "status": "assumed", "evidence": "plan section 3.5: 0.5 percent of the phase starting balance ($25 on $5,000) lost if the stop is hit, slippage allowance and commission included. The user usually trades 0.06 or 0.08 lots, which risks about 1 percent on an 8 point stop, so this number is an open decision for the user"},
+  "internal_daily_stop_pct": {"value": 2.0, "status": "assumed", "evidence": "plan section 3.5: stop for the day at 2 percent of the phase starting balance ($100), against the firm's 5 percent ($250)"},
+  "internal_overall_stop_pct": {"value": 5.0, "status": "assumed", "evidence": "plan section 3.5: stop the phase at 5 percent below the starting balance ($4,750), against the firm's 8 percent ($4,600)"},
+  "firm_margin_pct": {"value": 1.0, "status": "assumed", "evidence": "the worst case loss after this trade must stay this many percent of the starting balance short of the firm's daily and overall limits, because the firm's loss basis and reset time are unknown"},
+  "max_open_ideas": {"value": 1, "status": "assumed", "evidence": "plan section 3.5: one idea at a time. Stacked tickets on one idea count as one idea, a position with no idea label counts as its own idea"},
+  "max_consecutive_losses": {"value": 3, "status": "assumed", "evidence": "plan section 3.5: after this many losing ideas in a row, no new trade for 24 hours. The firm's day boundary is unknown, so a rolling 24 hours is used, which is never shorter than a day"},
+  "lockout_hours": {"value": 24, "status": "assumed", "evidence": "how long the consecutive loss lockout lasts, counted from the close of the last losing idea"},
+
+  "max_spread": {"value": 1.2, "status": "assumed", "evidence": "price points. Checked again here, independently of the signal engine, against the spread the proposal used"},
+  "require_measured_spread": {"value": true, "status": "assumed", "evidence": "a spread that was only assumed (no --spread given) blocks the trade, because the sizing and the reward to risk both depend on it"},
+  "slippage_allowance": {"value": 0.3, "status": "assumed", "evidence": "price points added beyond the stop when sizing, so a stop that fills a little worse than its price still costs no more than the risk budget. Not measured on this terminal"},
+  "assumed_commission_per_lot": {"value": 0.0, "status": "assumed", "evidence": "USD per lot round turn, used only while config/instrument.json says the commission is unknown. The terminal history shows profit equal to the price move, which fits zero, but that is not a confirmation. Every verdict says when this assumption was used"},
+  "lots_cap": {"value": 0.5, "status": "assumed", "evidence": "never more than this many lots in one idea, whatever the arithmetic says. A sanity ceiling, because the firm's maximum lot is unknown"},
+
+  "snapshot_max_age_minutes": {"value": 30, "status": "assumed", "evidence": "the account numbers you entered must be at most this old, otherwise no new trade. Open positions and the balance change without this system seeing them"},
+  "ledger_tolerance_usd": {"value": 1.0, "status": "assumed", "evidence": "the balance you enter must equal the starting balance plus the recorded results and adjustments to within this many dollars, otherwise a trade or a fee is missing from the log"},
+  "pnl_tolerance_usd": {"value": 3.0, "status": "assumed", "evidence": "a closed trade's profit you enter must be within this many dollars, or 30 percent, of what its prices and size imply (the larger of the two), otherwise it is rejected as a typing mistake"},
+  "daily_boundaries_utc": {"value": [0, 21, 22, 23], "status": "assumed", "evidence": "UTC hours at which the firm's trading day might start (UTC midnight, Turkey midnight, the 17:00 New York rollover, the 18:00 New York market open). The firm's reset time is unknown, so the daily loss is measured against EVERY one of these and a rolling 24 hours, and the worst case counts"}
+}

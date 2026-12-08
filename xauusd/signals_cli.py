@@ -38,34 +38,40 @@ def _ts(text: str) -> int:
     return int((d if d.tzinfo else d.replace(tzinfo=UTC)).timestamp())
 
 
-def cmd_signal(a, store):
+class Built:
+    """Everything a caller needs after the signal engine ran."""
+
+    def __init__(self, decision, cfg, ins, chal, clock, now, replay):
+        self.decision, self.cfg, self.ins, self.chal, self.clock, self.now, self.replay = decision, cfg, ins, chal, clock, now, replay
+
+
+def build_decision(db: str, store, symbol: str, source: str, spread, now: int, replay: bool = False) -> Built:
+    """Read the stored bars and the news state and run the signal engine as of `now`. Used by `signal` and `risk-check`."""
     cfg = SignalConfig.from_file(os.path.join(CFG, "signals.json"))
     params = AnalysisParams.from_file(os.path.join(CFG, "analysis.json"))
     ins = load_instrument(os.path.join(CFG, "instrument.json"))
     chal = load_challenge(os.path.join(CFG, "challenge_fundedgrowx.json"))
     news_cfg = load_news_config(os.path.join(CFG, "news.json"))
     clock = MarketClock.from_file(os.path.join(CFG, "market_hours_dukascopy.json"))     # observed spot hours, the same clock that validated this feed
-    replay = bool(a.at)
-    now = _ts(a.at) if replay else int(time.time())
     tfs = list(dict.fromkeys([cfg.context_tf] + list(cfg.bias_tfs) + [cfg.setup_tf, cfg.trigger_tf]))
     by_tf = {}
     for tf in tfs:
         if tf in htf.SUPPORTED:
             continue                                                       # built below from H1, so they open when the market opens
         n = cfg.bars_m1 if tf == cfg.trigger_tf else cfg.bars_htf
-        by_tf[tf] = store.get(a.symbol, a.source, tf, as_of=now)[-n:]
+        by_tf[tf] = store.get(symbol, source, tf, as_of=now)[-n:]
         if not by_tf[tf]:
-            raise DataError("no %s bars of %s/%s stored. Run: fetch-twelvedata --days 3 --base M1 --build M5,M15,H1" % (tf, a.symbol, a.source))
+            raise DataError("no %s bars of %s/%s stored. Run: fetch-twelvedata --days 3 --base M1 --build M5,M15,H1" % (tf, symbol, source))
     wanted = [tf for tf in tfs if tf in htf.SUPPORTED]
     if wanted:
-        h1 = store.get(a.symbol, a.source, "H1", as_of=now)
+        h1 = store.get(symbol, source, "H1", as_of=now)
         if not h1:
             raise DataError("no H1 bars of %s/%s stored, and %s are built from them. Run: fetch-twelvedata --days 3 --base M1 --build M5,M15,H1" % (
-                a.symbol, a.source, "/".join(wanted)))
+                symbol, source, "/".join(wanted)))
         for tf in wanted:
             per = tf_seconds(tf) // tf_seconds("H1")
             by_tf[tf] = htf.build_htf(h1[-cfg.bars_htf * per:], [tf], now, clock)[tf][-cfg.bars_htf:]
-    ns = NewsStore(os.path.join(os.path.dirname(a.db), "news.sqlite"))
+    ns = NewsStore(os.path.join(os.path.dirname(db), "news.sqlite"))
     try:
         news = blackout.check(ns, news_cfg, now, now, cfg.max_hold_minutes)
         usd_ctx = {side: usd.usd_context(store, news_cfg, side, now) for side in ("buy", "sell")}
@@ -75,15 +81,23 @@ def cmd_signal(a, store):
         balance = float(chal.fields["phase1.starting_balance"]["value"])
     except (KeyError, TypeError, ValueError):
         balance = None
-    terminal_tz = ins.fields.get("terminal_timezone", {}).get("value")
     opens = dt.datetime.fromtimestamp(htf.session_open(now, clock), UTC)
     how = ("H4 and D1 candles are built here from H1 bars and open when the market opens (%02d:00 %s, %02d:00 UTC at the moment), as the user says "
            "the terminal's do. That conversion is inferred: check one terminal 1D candle" % (clock.open_hour, str(clock.tz), opens.hour))
-    d = evaluate(Inputs(now, by_tf, clock, news, usd_ctx, a.spread, ins, challenge_blockers(chal), params, balance,
-                        "%s %s" % (a.source, a.symbol), (how,)), cfg)
+    d = evaluate(Inputs(now, by_tf, clock, news, usd_ctx, spread, ins, challenge_blockers(chal), params, balance,
+                        "%s %s" % (source, symbol), (how,)), cfg)
     if replay:
         d.notes.insert(0, "REPLAY of %s: the news calendar freshness and the dollar context are judged as of that time from what is stored now, "
                           "so this is a look at the logic, not a record of what was knowable then" % dt.datetime.fromtimestamp(now, UTC).strftime("%Y-%m-%d %H:%M UTC"))
+    return Built(d, cfg, ins, chal, clock, now, replay)
+
+
+def cmd_signal(a, store):
+    replay = bool(a.at)
+    now = _ts(a.at) if replay else int(time.time())
+    b = build_decision(a.db, store, a.symbol, a.source, a.spread, now, replay)
+    d, cfg = b.decision, b.cfg
+    terminal_tz = b.ins.fields.get("terminal_timezone", {}).get("value")
     if a.json:
         print(json.dumps(to_json_dict(d), indent=2, sort_keys=True))
     else:

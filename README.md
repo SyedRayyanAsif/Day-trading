@@ -6,10 +6,10 @@ A planned, test driven XAUUSD analysis and risk assistant for a FundedGrowX 2-st
 * Default decision is NO TRADE.
 * The risk engine is deterministic code and fails closed when a rule is unknown.
 
-Current status: Phase 7 (the signal engine: BUY, SELL or NO TRADE with every gate shown, proposals only and unsized, `docs/PHASE7_SIGNALS.md`) built on Phase 6 (scheduled news calendar, blackout check, USD context and headlines, `docs/PHASE6_NEWS.md`) and Phase 5 (indicators, structure and Smart Money detectors, `docs/PHASE5_RULES.md`), the Phase 4 data layer, the Phase 4b Dukascopy adapter (`docs/DATA_DUKASCOPY.md`) and the Phase 4c Twelve Data spot adapter (`docs/DATA_TWELVEDATA.md`). See `docs/PHASE3_ARCHITECTURE.md` for the plan.
+Current status: Phase 8 (position sizing from the stop, the 18 check risk engine and the challenge tracker, practice mode only, `docs/PHASE8_RISK.md`) built on Phase 7 (the signal engine: BUY, SELL or NO TRADE with every gate shown, proposals only and unsized, `docs/PHASE7_SIGNALS.md`) built on Phase 6 (scheduled news calendar, blackout check, USD context and headlines, `docs/PHASE6_NEWS.md`) and Phase 5 (indicators, structure and Smart Money detectors, `docs/PHASE5_RULES.md`), the Phase 4 data layer, the Phase 4b Dukascopy adapter (`docs/DATA_DUKASCOPY.md`) and the Phase 4c Twelve Data spot adapter (`docs/DATA_TWELVEDATA.md`). See `docs/PHASE3_ARCHITECTURE.md` for the plan.
 
 ```bash
-python3 -m unittest discover -s tests -t .            # 383 offline tests
+python3 -m unittest discover -s tests -t .            # 605 offline tests
 python3 -m xauusd.cli fetch-yahoo --symbol GC=F --tf M5 --range 5d
 python3 -m xauusd.cli fetch-dukascopy --from 2026-11-02 --to 2026-12-06   # spot XAUUSD M1 bid/ask, then M5 to H4
 python3 -m xauusd.cli fetch-twelvedata --base M1 --days 120 --build M5,M15,H1,H4,D1   # needs TWELVEDATA_API_KEY in the environment
@@ -27,6 +27,12 @@ python3 -m xauusd.cli fetch-macro && python3 -m xauusd.cli usd-context --side bu
 python3 -m xauusd.cli headlines --tagged-only
 python3 -m xauusd.cli signal --spread 0.6              # Phase 7: BUY, SELL or NO TRADE (proposal only, never sized or placed)
 python3 -m xauusd.cli signal --at 2026-12-04T14:20:00Z --json
+python3 -m xauusd.cli account open --mode practice --balance 5000   # Phase 8: the account numbers are typed in by you
+python3 -m xauusd.cli account snapshot --balance 5000 --equity 5000
+python3 -m xauusd.cli account show                    # state, numbers and the room left; also: account close, adjust, verify
+python3 -m xauusd.cli challenge status                # NOT_STARTED to FUNDED; passing never starts the next phase by itself
+python3 -m xauusd.cli size --stop 8                   # the largest lot size that fits every limit for a stop 8 points away
+python3 -m xauusd.cli risk-check --spread 0.6         # the signal, then BLOCKED or RISK CHECK PASSED with a size ceiling (never an approval)
 ```
 
 Standard library only, Python 3.9 or newer. Configuration values carry a status (unknown, assumed, inferred, stated, verified) and the code fails closed when a value is not trusted enough.
