@@ -37,7 +37,7 @@ class TestRiskConfig(unittest.TestCase):
         self.assertEqual(set(RISK.values()), set(SPEC))
         self.assertEqual(RISK.status_counts(), {"assumed": 15, "stated": 1})                     # only the per trade risk is the user's own choice
         self.assertEqual(RISK.status("risk_per_trade_pct"), "stated")
-        self.assertEqual((RISK.risk_per_trade_pct, RISK.internal_daily_stop_pct, RISK.internal_overall_stop_pct), (0.5, 2.0, 5.0))   # the user chose 0.7, then asked for 0.5, on 2026-12-08
+        self.assertEqual((RISK.risk_per_trade_pct, RISK.internal_daily_stop_pct, RISK.internal_overall_stop_pct), (0.7, 2.0, 5.0))   # the user chose 0.7, briefly 0.5, then 0.7 again on 2026-12-08
         self.assertEqual((RISK.max_open_ideas, RISK.max_consecutive_losses, RISK.lockout_hours), (1, 3, 24))
         self.assertEqual(RISK.daily_boundaries_utc, [0, 21, 22, 23])
         self.assertRegex(RISK.fingerprint(), r"^[0-9a-f]{12}$")
@@ -126,9 +126,9 @@ if __name__ == "__main__":
 
 class TestShippedSettings(unittest.TestCase):
     """The shipped config/risk.json and config/instrument.json on the Phase 7 BUY story (the other tests pin their own reference
-    settings). Worked by hand: a lot loses (4.7104 + 0.30) / 0.01 = $501.04 with no commission. The budget is 0.5 percent of
-    $5,000 = $25.00, and 25 / 501.04 = 0.0499 lots, so the grid (0.02 plus steps of 0.01) gives 0.04 lots, which loses
-    0.04 x 501.04 = 20.0416, shown as $20.05. The user's usual 0.06 and 0.08 lots would lose $30.07 and $40.09, both over."""
+    settings). Worked by hand: a lot loses (4.7104 + 0.30) / 0.01 = $501.04 with no commission. The budget is 0.7 percent of
+    $5,000 = $35.00, and 35 / 501.04 = 0.0699 lots, so the grid (0.02 plus steps of 0.01) gives 0.06 lots, which loses
+    0.06 x 501.04 = 30.0624, shown as $30.07. The user's usual 0.08 lots would lose $40.09, which is over."""
 
     @classmethod
     def setUpClass(cls):
@@ -137,9 +137,9 @@ class TestShippedSettings(unittest.TestCase):
     def test_the_story_is_sized_at_the_users_choice(self):
         v = self.v
         self.assertTrue(v.passed, [(c.name, c.detail) for c in v.failed])
-        self.assertEqual((v.sizing.lots, v.sizing.loss_at_lots), (0.04, 20.05))
-        self.assertEqual(v.sizing.decided_by, "per trade risk (0.5% = $25.00)")
-        self.assertEqual([(u["lots"], u["loss_usd"], u["within_limits"]) for u in v.usual], [(0.06, 30.07, False), (0.08, 40.09, False)])
+        self.assertEqual((v.sizing.lots, v.sizing.loss_at_lots), (0.06, 30.07))
+        self.assertEqual(v.sizing.decided_by, "per trade risk (0.7% = $35.00)")
+        self.assertEqual([(u["lots"], u["loss_usd"], u["within_limits"]) for u in v.usual], [(0.06, 30.07, True), (0.08, 40.09, False)])
 
     def test_the_commission_is_the_terminals_zero_and_not_an_assumption(self):
         self.assertEqual(SHIPPED_INS.status("commission_per_lot_round_turn"), "stated")

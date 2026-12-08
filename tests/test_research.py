@@ -123,8 +123,8 @@ class RuleTests(unittest.TestCase):
         m1 = flat_m1(T0, 5, 4000.0) + [Candle(T0 + 300, 4000.0, 4000.1, 3990.0, 3991.0)] + flat_m1(T0 + 360, 400, 3991.0)
         tr = run(series_from(m1), CLOCK, CFG, [ID.Idea("x", T0, "buy", stop_dist=5.0)], 2.0, 120, T0, T0 + 86400)
         self.assertEqual(len(tr), 1)
-        self.assertAlmostEqual(tr[0].pnl, -25.0, places=1)      # 0.5 percent of 5000
-        self.assertAlmostEqual(tr[0].balance, 4975.0, places=1)
+        self.assertAlmostEqual(tr[0].pnl, -35.0, places=1)      # 0.7 percent of 5000
+        self.assertAlmostEqual(tr[0].balance, 4965.0, places=1)
 
 
 class IdeaTests(unittest.TestCase):

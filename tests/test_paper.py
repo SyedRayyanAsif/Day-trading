@@ -36,8 +36,8 @@ class PaperTests(unittest.TestCase):
         self.assertAlmostEqual(doc["entry"], 4000.275)
         self.assertAlmostEqual(doc["stop"], 3994.0)
         self.assertAlmostEqual(doc["target"], 4012.0)
-        self.assertEqual(doc["risk_usd"], 25.0)
-        self.assertLessEqual(doc["lots"] * (6.0 + 0.275 + 0.3) * 100, 25.0)          # rounded down: the loss at the stop fits the budget
+        self.assertEqual(doc["risk_usd"], round(5000 * CFG.risk_pct / 100, 2))
+        self.assertLessEqual(doc["lots"] * (6.0 + 0.275 + 0.3) * 100, doc["risk_usd"])          # rounded down: the loss at the stop fits the budget
         self.assertEqual(len(self.book.signals()), 1)
         self.assertIsNotNone(self.book.open())
 
@@ -63,7 +63,7 @@ class PaperTests(unittest.TestCase):
         (t,) = self.book.trades()
         self.assertEqual(t["status"], "closed")
         self.assertGreater(t["r"], 1.7)
-        self.assertAlmostEqual(t["pnl"], round(25.0 * t["r"], 2))
+        self.assertAlmostEqual(t["pnl"], t["budget_usd"] * t["r"], delta=0.02)
         self.assertIsNone(self.book.open())
         self.assertEqual(self.book.balance(5000.0), round(5000.0 + t["pnl"], 2))
 
@@ -76,7 +76,7 @@ class PaperTests(unittest.TestCase):
         (t,) = self.book.trades()
         self.assertEqual(t["reason"], "stop")
         self.assertAlmostEqual(t["r"], -1.0, places=3)
-        self.assertAlmostEqual(t["pnl"], -25.0, places=2)
+        self.assertAlmostEqual(t["pnl"], -35.0, places=2)
 
     def test_a_trade_still_open_blocks_a_second_signal(self):
         self.check(bars_before(), T0)
