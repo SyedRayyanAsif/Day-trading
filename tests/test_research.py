@@ -164,6 +164,33 @@ class IdeaTests(unittest.TestCase):
         out2 = ID.build("trend_pullback", self.m15(dip, start=h1[-1].ts + 3600), down, 1.5, 3.0)
         self.assertTrue(all(i.side == "sell" for i in out2))
 
+    def test_donchian_needs_trend_and_a_new_channel_high(self):
+        h1 = [Candle(T0 - 400 * 3600 + 3600 * i, 3000.0 + i, 3001.0 + i, 2999.0 + i, 3000.0 + i) for i in range(400)]
+        closes = [3400.0 + 0.1 * (i % 3) for i in range(30)] + [3410.0]
+        m15 = self.m15(closes, start=h1[-1].ts + 3600)
+        out = ID.build("donchian_breakout", m15, h1, 1.5, 3.0)
+        self.assertEqual([i.side for i in out], ["buy"])
+        down = [Candle(h.ts, 6000.0 - i, 6001.0 - i, 5999.0 - i, 6000.0 - i) for i, h in enumerate(h1)]
+        self.assertEqual(ID.build("donchian_breakout", m15, down, 1.5, 3.0), [])        # a break up against a down trend is not taken
+
+    def test_prev_day_breakout_uses_the_day_before_only(self):
+        day = ep(2026, 3, 4)
+        prev = [Candle(day - 86400 + 900 * i, 4000.0, 4002.0, 3998.0, 4000.0) for i in range(96)]
+        today = [Candle(day + 900 * i, 4000.0, 4001.0, 3999.0, 4000.0) for i in range(28)]
+        today.append(Candle(day + 7 * 3600, 4000.0, 4004.0, 3999.5, 4001.0))               # above today's own range, still inside yesterday's
+        today.append(Candle(day + 7 * 3600 + 900, 4001.0, 4005.0, 4000.5, 4003.0))         # closes above yesterday's high 4002
+        out = ID.build("prev_day_breakout", prev + today, [], 1.5, 3.0)
+        self.assertEqual([(i.side, i.as_of) for i in out], [("buy", day + 7 * 3600 + 1800)])
+
+    def test_range_fade_sells_a_false_break_up(self):
+        day = ep(2026, 3, 4)
+        bars = [Candle(day + 900 * i, 4000.0, 4001.0, 3999.0, 4000.0) for i in range(28)]
+        bars.append(Candle(day + 7 * 3600, 4000.0, 4003.0, 3999.5, 4000.5))                  # pokes above 4001, closes back inside
+        out = ID.build("range_fade", bars, [], 1.5, 3.0)
+        self.assertEqual([i.side for i in out], ["sell"])
+        bars[-1] = Candle(day + 7 * 3600, 4000.0, 4003.0, 3999.5, 4002.5)                    # closes outside: a break, not a fade
+        self.assertEqual(ID.build("range_fade", bars, [], 1.5, 3.0), [])
+
     def test_only_closed_bars_are_used(self):
         closes = [4000.0 + (0.5 if i % 2 else -0.5) for i in range(40)] + [3990.0]
         full = ID.build("mean_reversion", self.m15(closes), [], 1.5, 3.0)
