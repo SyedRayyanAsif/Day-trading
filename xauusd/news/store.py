@@ -51,6 +51,16 @@ class NewsStore:
             self.conn.executemany("INSERT OR REPLACE INTO events VALUES (?,?,?,?,?,?,?,?,?,?,?)", rows)
             self.conn.executemany("INSERT OR REPLACE INTO coverage VALUES (?,?,?,?,?,?,?)", cov)
 
+    def merge_source(self, events: Iterable[Event], coverage: Iterable[Coverage], fetched_at: int) -> None:
+        """Add events and coverage WITHOUT removing what a source already has (replace_source does remove). Used by the
+        backtest to lay a hand entered history of past releases next to the live calendar."""
+        rows = [(event_key(e), e.ts, e.day, e.cls, e.title, e.source, e.tz, e.tz_status, e.status, e.url, e.note) for e in events]
+        cov = [(c.source, c.cls, c.start_ts, c.end_ts, fetched_at if c.verified_ts is None else c.verified_ts, c.status, c.note)
+               for c in coverage]
+        with self.conn:
+            self.conn.executemany("INSERT OR REPLACE INTO events VALUES (?,?,?,?,?,?,?,?,?,?,?)", rows)
+            self.conn.executemany("INSERT OR REPLACE INTO coverage VALUES (?,?,?,?,?,?,?)", cov)
+
     def events(self, start_ts: Optional[int] = None, end_ts: Optional[int] = None,
                classes: Optional[Sequence[str]] = None) -> List[Event]:
         """Events with a known time and start_ts <= ts < end_ts, oldest first."""

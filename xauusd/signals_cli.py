@@ -45,6 +45,13 @@ class Built:
         self.decision, self.cfg, self.ins, self.chal, self.clock, self.now, self.replay = decision, cfg, ins, chal, clock, now, replay
 
 
+def htf_note(clock: MarketClock, now: int) -> str:
+    """The note that says where H4 and D1 candles open. The backtest passes the same text, so a replay and a live call match word for word."""
+    opens = dt.datetime.fromtimestamp(htf.session_open(now, clock), UTC)
+    return ("H4 and D1 candles are built here from H1 bars and open when the market opens (%02d:00 %s, %02d:00 UTC at the moment), as the user says "
+            "the terminal's do. That conversion is inferred: check one terminal 1D candle" % (clock.open_hour, str(clock.tz), opens.hour))
+
+
 def build_decision(db: str, store, symbol: str, source: str, spread, now: int, replay: bool = False) -> Built:
     """Read the stored bars and the news state and run the signal engine as of `now`. Used by `signal` and `risk-check`."""
     cfg = SignalConfig.from_file(os.path.join(CFG, "signals.json"))
@@ -81,11 +88,8 @@ def build_decision(db: str, store, symbol: str, source: str, spread, now: int, r
         balance = float(chal.fields["phase1.starting_balance"]["value"])
     except (KeyError, TypeError, ValueError):
         balance = None
-    opens = dt.datetime.fromtimestamp(htf.session_open(now, clock), UTC)
-    how = ("H4 and D1 candles are built here from H1 bars and open when the market opens (%02d:00 %s, %02d:00 UTC at the moment), as the user says "
-           "the terminal's do. That conversion is inferred: check one terminal 1D candle" % (clock.open_hour, str(clock.tz), opens.hour))
     d = evaluate(Inputs(now, by_tf, clock, news, usd_ctx, spread, ins, challenge_blockers(chal), params, balance,
-                        "%s %s" % (source, symbol), (how,)), cfg)
+                        "%s %s" % (source, symbol), (htf_note(clock, now),)), cfg)
     if replay:
         d.notes.insert(0, "REPLAY of %s: the news calendar freshness and the dollar context are judged as of that time from what is stored now, "
                           "so this is a look at the logic, not a record of what was knowable then" % dt.datetime.fromtimestamp(now, UTC).strftime("%Y-%m-%d %H:%M UTC"))

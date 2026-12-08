@@ -77,6 +77,22 @@ class StrictSettings:
             return v[name]
         raise AttributeError(name)
 
+    def with_values(self, **changes: Any):
+        """A copy with some values replaced (status and evidence kept). The new values are checked like a file's. Used by the
+        backtest to try a risk setting without touching the file."""
+        unknown = sorted(set(changes) - set(self.SPEC))
+        if unknown:
+            raise ConfigError("unknown setting(s) %s" % unknown)
+        for name, v in changes.items():
+            if not self.SPEC[name](v):
+                raise ConfigError("%s has an invalid value %r" % (name, v))
+        fields = {k: dict(f) for k, f in self._f.items()}
+        for name, v in changes.items():
+            fields[name]["value"] = v
+        c = type(self)(fields)
+        c._check_values()
+        return c
+
     def status(self, name: str) -> str:
         return self._f[name]["status"]
 

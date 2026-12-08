@@ -1,0 +1,796 @@
+{
+ "attempts": [
+  {
+   "end": null,
+   "end_balance": 4888.05,
+   "index": 1,
+   "result": "open",
+   "start": "2026-10-12 00:00",
+   "trades": 15
+  }
+ ],
+ "by_exit": {
+  "stop": {
+   "expectancy_r": -0.88,
+   "net_pnl": -211.16,
+   "trades": 8,
+   "wins": 0
+  },
+  "time": {
+   "expectancy_r": 0.489,
+   "net_pnl": 99.21,
+   "trades": 7,
+   "wins": 7
+  }
+ },
+ "by_setup": {
+  "FVG": {
+   "expectancy_r": -0.237,
+   "net_pnl": -90.11,
+   "trades": 11,
+   "wins": 5
+  },
+  "OB": {
+   "expectancy_r": 0.148,
+   "net_pnl": 4.39,
+   "trades": 1,
+   "wins": 1
+  },
+  "SWEEP": {
+   "expectancy_r": -0.386,
+   "net_pnl": -26.23,
+   "trades": 3,
+   "wins": 1
+  }
+ },
+ "by_side": {
+  "buy": {
+   "expectancy_r": -0.442,
+   "net_pnl": -87.68,
+   "trades": 7,
+   "wins": 3
+  },
+  "sell": {
+   "expectancy_r": -0.065,
+   "net_pnl": -24.27,
+   "trades": 8,
+   "wins": 4
+  }
+ },
+ "by_week": {
+  "2026-10-12": {
+   "expectancy_r": -0.364,
+   "net_pnl": -31.25,
+   "trades": 3,
+   "wins": 1
+  },
+  "2026-10-19": {
+   "expectancy_r": -0.16,
+   "net_pnl": -5.35,
+   "trades": 3,
+   "wins": 2
+  },
+  "2026-10-26": {
+   "expectancy_r": -0.231,
+   "net_pnl": -58.11,
+   "trades": 7,
+   "wins": 3
+  },
+  "2026-11-02": {
+   "expectancy_r": -0.213,
+   "net_pnl": -17.24,
+   "trades": 2,
+   "wins": 1
+  }
+ },
+ "costs": {
+  "delay_s": 60,
+  "entry_slip": 0.0,
+  "spread": 0.55,
+  "stop_slip": 0.3
+ },
+ "elapsed_s": 104.2,
+ "from": "2026-10-12 00:00",
+ "funnel": {
+  "all_gates_ok": 14109,
+  "candidate_states": {
+   "idle": 78103,
+   "low score": 9,
+   "proposal": 58,
+   "rejected": 731,
+   "waiting": 7623
+  },
+  "failed_gates": {
+   "away from market closures": 1800,
+   "data complete and fresh": 900,
+   "higher timeframes agree": 11280,
+   "news blackout clear": 2033
+  },
+  "minutes": 40320,
+  "proposals": 44,
+  "skipped": 12780
+ },
+ "hold_minutes": 120,
+ "lookahead_check": {
+  "checked": 45,
+  "different_at": [],
+  "identical": 45
+ },
+ "montecarlo": {
+  "1": {
+   "breach": 1.0,
+   "days_sampled_from": 20,
+   "days_with_trades": 11,
+   "max_days": 250,
+   "pass": 0.0,
+   "paths": 10000,
+   "seed": 1,
+   "unfinished": 0.0,
+   "weekdays_to_pass_median": null,
+   "weekdays_to_pass_p90": null
+  },
+  "2": {
+   "breach": 0.9998,
+   "days_sampled_from": 20,
+   "days_with_trades": 11,
+   "max_days": 250,
+   "pass": 0.0002,
+   "paths": 10000,
+   "seed": 1,
+   "unfinished": 0.0,
+   "weekdays_to_pass_median": 91,
+   "weekdays_to_pass_p90": 91
+  }
+ },
+ "offers": 23,
+ "period": "validation",
+ "rescans": {
+  "0.3": {
+   "attempts": [
+    {
+     "end": null,
+     "end_balance": 4866.8,
+     "index": 1,
+     "result": "open",
+     "start": "2026-10-12 00:00",
+     "trades": 15
+    }
+   ],
+   "offers": 37,
+   "summary": {
+    "avg_hold_min": 71.7,
+    "avg_loss": -27.14,
+    "avg_win": 18.5,
+    "expectancy_r": -0.28,
+    "expectancy_r_ci": [
+     -0.6717272322154602,
+     0.15233890302880912
+    ],
+    "expectancy_usd": -8.88,
+    "final_balance": 4866.8,
+    "flat": 0,
+    "longest_losing_streak": 4,
+    "losses": 9,
+    "max_drawdown_pct": 3.29,
+    "max_drawdown_usd": 164.26,
+    "net_pnl": -133.2,
+    "profit_factor": 0.455,
+    "trades": 15,
+    "win_rate": 0.4,
+    "win_rate_ci": [
+     0.19824228082594664,
+     0.642535572434923
+    ],
+    "wins": 6
+   },
+   "verdict": [
+    "NOT ENOUGH TRADES",
+    "15 trades, and 100 are needed before a result means anything. The numbers below describe this sample only"
+   ]
+  },
+  "0.8": {
+   "attempts": [
+    {
+     "end": null,
+     "end_balance": 4917.1,
+     "index": 1,
+     "result": "open",
+     "start": "2026-10-12 00:00",
+     "trades": 8
+    }
+   ],
+   "offers": 15,
+   "summary": {
+    "avg_hold_min": 84.6,
+    "avg_loss": -20.9,
+    "avg_win": 7.2,
+    "expectancy_r": -0.3937,
+    "expectancy_r_ci": [
+     -0.7452619946770367,
+     -0.012686088981934478
+    ],
+    "expectancy_usd": -10.36,
+    "final_balance": 4917.1,
+    "flat": 0,
+    "longest_losing_streak": 3,
+    "losses": 5,
+    "max_drawdown_pct": 1.66,
+    "max_drawdown_usd": 82.9,
+    "net_pnl": -82.9,
+    "profit_factor": 0.207,
+    "trades": 8,
+    "win_rate": 0.375,
+    "win_rate_ci": [
+     0.13684175946152105,
+     0.6942621454161981
+    ],
+    "wins": 3
+   },
+   "verdict": [
+    "NOT ENOUGH TRADES",
+    "8 trades, and 100 are needed before a result means anything. The numbers below describe this sample only"
+   ]
+  }
+ },
+ "sensitivity": [
+  {
+   "breached": 0,
+   "expectancy_r": -0.2211,
+   "knob": "execution spread",
+   "max_drawdown_pct": 2.67,
+   "net_pnl": -103.31,
+   "passed": 0,
+   "trades": 15,
+   "value": 0.3,
+   "win_rate": 0.4667
+  },
+  {
+   "breached": 0,
+   "expectancy_r": -0.2409,
+   "knob": "execution spread",
+   "max_drawdown_pct": 2.81,
+   "net_pnl": -111.95,
+   "passed": 0,
+   "trades": 15,
+   "value": 0.55,
+   "win_rate": 0.4667
+  },
+  {
+   "breached": 0,
+   "expectancy_r": -0.3182,
+   "knob": "execution spread",
+   "max_drawdown_pct": 1.85,
+   "net_pnl": -80.39,
+   "passed": 0,
+   "trades": 7,
+   "value": 0.8,
+   "win_rate": 0.4286
+  },
+  {
+   "breached": 0,
+   "expectancy_r": null,
+   "knob": "execution spread",
+   "max_drawdown_pct": null,
+   "net_pnl": 0.0,
+   "passed": 0,
+   "trades": 0,
+   "value": 1.2,
+   "win_rate": null
+  },
+  {
+   "breached": 0,
+   "expectancy_r": -0.2018,
+   "knob": "order delay (s)",
+   "max_drawdown_pct": 2.2,
+   "net_pnl": -84.58,
+   "passed": 0,
+   "trades": 14,
+   "value": 0,
+   "win_rate": 0.5
+  },
+  {
+   "breached": 0,
+   "expectancy_r": -0.2409,
+   "knob": "order delay (s)",
+   "max_drawdown_pct": 2.81,
+   "net_pnl": -111.95,
+   "passed": 0,
+   "trades": 15,
+   "value": 60,
+   "win_rate": 0.4667
+  },
+  {
+   "breached": 0,
+   "expectancy_r": -0.3177,
+   "knob": "order delay (s)",
+   "max_drawdown_pct": 2.63,
+   "net_pnl": -130.63,
+   "passed": 0,
+   "trades": 13,
+   "value": 120,
+   "win_rate": 0.3846
+  },
+  {
+   "breached": 0,
+   "expectancy_r": -0.2449,
+   "knob": "order delay (s)",
+   "max_drawdown_pct": 1.94,
+   "net_pnl": -85.16,
+   "passed": 0,
+   "trades": 11,
+   "value": 240,
+   "win_rate": 0.4545
+  },
+  {
+   "breached": 0,
+   "expectancy_r": -0.2226,
+   "knob": "stop slippage",
+   "max_drawdown_pct": 2.67,
+   "net_pnl": -103.85,
+   "passed": 0,
+   "trades": 15,
+   "value": 0.0,
+   "win_rate": 0.4667
+  },
+  {
+   "breached": 0,
+   "expectancy_r": -0.2409,
+   "knob": "stop slippage",
+   "max_drawdown_pct": 2.81,
+   "net_pnl": -111.95,
+   "passed": 0,
+   "trades": 15,
+   "value": 0.3,
+   "win_rate": 0.4667
+  },
+  {
+   "breached": 0,
+   "expectancy_r": -0.2593,
+   "knob": "stop slippage",
+   "max_drawdown_pct": 2.96,
+   "net_pnl": -120.05,
+   "passed": 0,
+   "trades": 15,
+   "value": 0.6,
+   "win_rate": 0.4667
+  },
+  {
+   "breached": 0,
+   "expectancy_r": -0.3195,
+   "knob": "max hold (min)",
+   "max_drawdown_pct": 3.09,
+   "net_pnl": -144.0,
+   "passed": 0,
+   "trades": 16,
+   "value": 60,
+   "win_rate": 0.3125
+  },
+  {
+   "breached": 0,
+   "expectancy_r": -0.2409,
+   "knob": "max hold (min)",
+   "max_drawdown_pct": 2.81,
+   "net_pnl": -111.95,
+   "passed": 0,
+   "trades": 15,
+   "value": 120,
+   "win_rate": 0.4667
+  },
+  {
+   "breached": 0,
+   "expectancy_r": -0.2567,
+   "knob": "max hold (min)",
+   "max_drawdown_pct": 3.09,
+   "net_pnl": -118.38,
+   "passed": 0,
+   "trades": 14,
+   "value": 240,
+   "win_rate": 0.3571
+  },
+  {
+   "breached": 0,
+   "expectancy_r": -0.6421,
+   "knob": "risk per trade (%)",
+   "max_drawdown_pct": 0.77,
+   "net_pnl": -36.1,
+   "passed": 0,
+   "trades": 4,
+   "value": 0.35,
+   "win_rate": 0.25
+  },
+  {
+   "breached": 0,
+   "expectancy_r": -0.2409,
+   "knob": "risk per trade (%)",
+   "max_drawdown_pct": 2.81,
+   "net_pnl": -111.95,
+   "passed": 0,
+   "trades": 15,
+   "value": 0.7,
+   "win_rate": 0.4667
+  },
+  {
+   "breached": 0,
+   "expectancy_r": -0.2409,
+   "knob": "risk per trade (%)",
+   "max_drawdown_pct": 3.8,
+   "net_pnl": -150.04,
+   "passed": 0,
+   "trades": 15,
+   "value": 1.0,
+   "win_rate": 0.4667
+  }
+ ],
+ "settings": {
+  "backtest": "bb066148d4f3",
+  "risk": "b96b3b324343",
+  "signals": "a6e1fc6182bb"
+ },
+ "shuffle": {
+  "cheat_mean_r": 0.4994411425605245,
+  "cheat_p_value": 0.04590818363273453,
+  "coin_flip_p_values_median": 0.6487025948103793,
+  "coin_flip_share_below_0.05": 0.0,
+  "null_mean_r": -0.11416110638788877,
+  "null_p5": -0.5477376974855789,
+  "null_p95": 0.4369971582910869,
+  "p_value": 0.6487025948103793,
+  "real_mean_r": -0.2718650107267811,
+  "runs": 500,
+  "seed": 7,
+  "trades": 15
+ },
+ "skips": {
+  "risk engine: open ideas below the limit": 8
+ },
+ "starting_balance": 5000.0,
+ "summary": {
+  "avg_hold_min": 79.4,
+  "avg_loss": -26.39,
+  "avg_win": 14.17,
+  "expectancy_r": -0.2409,
+  "expectancy_r_ci": [
+   -0.598007446757881,
+   0.15742218414638962
+  ],
+  "expectancy_usd": -7.46,
+  "final_balance": 4888.05,
+  "flat": 0,
+  "longest_losing_streak": 2,
+  "losses": 8,
+  "max_drawdown_pct": 2.81,
+  "max_drawdown_usd": 140.63,
+  "net_pnl": -111.95,
+  "profit_factor": 0.47,
+  "trades": 15,
+  "win_rate": 0.4667,
+  "win_rate_ci": [
+   0.24809225259746442,
+   0.6988336984894921
+  ],
+  "wins": 7
+ },
+ "to": "2026-11-09 00:00",
+ "trades": [
+  {
+   "attempt": 1,
+   "entry": 4163.516,
+   "entry_ts": 1791947220,
+   "exit": 4170.11,
+   "exit_ts": 1791947880,
+   "fingerprint": "a50ab8b99e42",
+   "hold_min": 11.0,
+   "id": "bt-0001",
+   "kind": "SWEEP",
+   "lots": 0.04,
+   "offer_ts": 1791947160,
+   "planned_loss": 28.4,
+   "pnl": -26.38,
+   "r": -0.9289,
+   "reason": "stop",
+   "score": 89.1,
+   "side": "sell",
+   "stop": 4169.81,
+   "target": 4144.31
+  },
+  {
+   "attempt": 1,
+   "entry": 4163.427,
+   "entry_ts": 1791949620,
+   "exit": 4156.902,
+   "exit_ts": 1791956820,
+   "fingerprint": "04ca4ef8cc7a",
+   "hold_min": 120.0,
+   "id": "bt-0002",
+   "kind": "SWEEP",
+   "lots": 0.03,
+   "offer_ts": 1791949560,
+   "planned_loss": 27.43,
+   "pnl": 19.57,
+   "r": 0.7135,
+   "reason": "time",
+   "score": 83.1,
+   "side": "sell",
+   "stop": 4171.46,
+   "target": 4144.31
+  },
+  {
+   "attempt": 1,
+   "entry": 4164.368,
+   "entry_ts": 1792173720,
+   "exit": 4156.22,
+   "exit_ts": 1792175520,
+   "fingerprint": "606aba3b8996",
+   "hold_min": 30.0,
+   "id": "bt-0003",
+   "kind": "FVG",
+   "lots": 0.03,
+   "offer_ts": 1792173660,
+   "planned_loss": 27.85,
+   "pnl": -24.44,
+   "r": -0.8776,
+   "reason": "stop",
+   "score": 62.3,
+   "side": "buy",
+   "stop": 4156.52,
+   "target": 4198.31
+  },
+  {
+   "attempt": 1,
+   "entry": 4169.333,
+   "entry_ts": 1792406400,
+   "exit": 4162.86,
+   "exit_ts": 1792406880,
+   "fingerprint": "d52d4d95f2f4",
+   "hold_min": 8.0,
+   "id": "bt-0004",
+   "kind": "SWEEP",
+   "lots": 0.03,
+   "offer_ts": 1792406340,
+   "planned_loss": 20.61,
+   "pnl": -19.42,
+   "r": -0.9423,
+   "reason": "stop",
+   "score": 68.6,
+   "side": "buy",
+   "stop": 4163.16,
+   "target": 4189.57
+  },
+  {
+   "attempt": 1,
+   "entry": 4128.663,
+   "entry_ts": 1792587420,
+   "exit": 4129.725,
+   "exit_ts": 1792594620,
+   "fingerprint": "a54c4024f746",
+   "hold_min": 120.0,
+   "id": "bt-0005",
+   "kind": "FVG",
+   "lots": 0.03,
+   "offer_ts": 1792587360,
+   "planned_loss": 34.86,
+   "pnl": 3.19,
+   "r": 0.0915,
+   "reason": "time",
+   "score": 67.0,
+   "side": "buy",
+   "stop": 4119.06,
+   "target": 4155.35
+  },
+  {
+   "attempt": 1,
+   "entry": 4002.114,
+   "entry_ts": 1792772460,
+   "exit": 3998.489,
+   "exit_ts": 1792779660,
+   "fingerprint": "d2fe2ec085b4",
+   "hold_min": 120.0,
+   "id": "bt-0006",
+   "kind": "FVG",
+   "lots": 0.03,
+   "offer_ts": 1792772400,
+   "planned_loss": 29.42,
+   "pnl": 10.88,
+   "r": 0.3698,
+   "reason": "time",
+   "score": 81.3,
+   "side": "sell",
+   "stop": 4010.57,
+   "target": 3976.38
+  },
+  {
+   "attempt": 1,
+   "entry": 4009.878,
+   "entry_ts": 1793101560,
+   "exit": 4015.96,
+   "exit_ts": 1793102760,
+   "fingerprint": "385d81cd9e84",
+   "hold_min": 20.0,
+   "id": "bt-0007",
+   "kind": "FVG",
+   "lots": 0.04,
+   "offer_ts": 1793101500,
+   "planned_loss": 28.76,
+   "pnl": -24.33,
+   "r": -0.846,
+   "reason": "stop",
+   "score": 62.2,
+   "side": "sell",
+   "stop": 4015.66,
+   "target": 3994.01
+  },
+  {
+   "attempt": 1,
+   "entry": 4019.887,
+   "entry_ts": 1793105220,
+   "exit": 4031.04,
+   "exit_ts": 1793108280,
+   "fingerprint": "26a3ac25ce2a",
+   "hold_min": 51.0,
+   "id": "bt-0008",
+   "kind": "FVG",
+   "lots": 0.03,
+   "offer_ts": 1793105160,
+   "planned_loss": 34.82,
+   "pnl": -33.46,
+   "r": -0.9609,
+   "reason": "stop",
+   "score": 72.2,
+   "side": "sell",
+   "stop": 4030.74,
+   "target": 3994.01
+  },
+  {
+   "attempt": 1,
+   "entry": 4058.655,
+   "entry_ts": 1793124540,
+   "exit": 4060.296,
+   "exit_ts": 1793131740,
+   "fingerprint": "49d12a935c6b",
+   "hold_min": 120.0,
+   "id": "bt-0009",
+   "kind": "FVG",
+   "lots": 0.03,
+   "offer_ts": 1793124480,
+   "planned_loss": 25.36,
+   "pnl": 4.92,
+   "r": 0.194,
+   "reason": "time",
+   "score": 71.4,
+   "side": "buy",
+   "stop": 4052.2,
+   "target": 4091.33
+  },
+  {
+   "attempt": 1,
+   "entry": 4047.694,
+   "entry_ts": 1793154960,
+   "exit": 4040.51,
+   "exit_ts": 1793161860,
+   "fingerprint": "64d00bcfe407",
+   "hold_min": 115.0,
+   "id": "bt-0010",
+   "kind": "FVG",
+   "lots": 0.04,
+   "offer_ts": 1793154900,
+   "planned_loss": 32.55,
+   "pnl": -28.74,
+   "r": -0.8829,
+   "reason": "stop",
+   "score": 61.4,
+   "side": "buy",
+   "stop": 4040.81,
+   "target": 4064.98
+  },
+  {
+   "attempt": 1,
+   "entry": 4041.005,
+   "entry_ts": 1793244660,
+   "exit": 4042.103,
+   "exit_ts": 1793251860,
+   "fingerprint": "281032e73048",
+   "hold_min": 120.0,
+   "id": "bt-0011",
+   "kind": "OB",
+   "lots": 0.04,
+   "offer_ts": 1793244600,
+   "planned_loss": 29.62,
+   "pnl": 4.39,
+   "r": 0.1482,
+   "reason": "time",
+   "score": 70.2,
+   "side": "buy",
+   "stop": 4034.77,
+   "target": 4068.95
+  },
+  {
+   "attempt": 1,
+   "entry": 4029.065,
+   "entry_ts": 1793262180,
+   "exit": 4038.0,
+   "exit_ts": 1793265060,
+   "fingerprint": "03687cf651c9",
+   "hold_min": 48.0,
+   "id": "bt-0012",
+   "kind": "FVG",
+   "lots": 0.03,
+   "offer_ts": 1793262120,
+   "planned_loss": 34.72,
+   "pnl": -26.81,
+   "r": -0.7722,
+   "reason": "stop",
+   "score": 75.7,
+   "side": "sell",
+   "stop": 4037.7,
+   "target": 3994.01
+  },
+  {
+   "attempt": 1,
+   "entry": 3996.24,
+   "entry_ts": 1793351100,
+   "exit": 3980.935,
+   "exit_ts": 1793358300,
+   "fingerprint": "8ebb211e6726",
+   "hold_min": 120.0,
+   "id": "bt-0013",
+   "kind": "FVG",
+   "lots": 0.03,
+   "offer_ts": 1793351040,
+   "planned_loss": 30.51,
+   "pnl": 45.92,
+   "r": 1.5051,
+   "reason": "time",
+   "score": 79.4,
+   "side": "sell",
+   "stop": 4004.37,
+   "target": 3966.45
+  },
+  {
+   "attempt": 1,
+   "entry": 3925.499,
+   "entry_ts": 1793679660,
+   "exit": 3920.328,
+   "exit_ts": 1793686860,
+   "fingerprint": "d5092ad19354",
+   "hold_min": 120.0,
+   "id": "bt-0014",
+   "kind": "FVG",
+   "lots": 0.02,
+   "offer_ts": 1793679600,
+   "planned_loss": 25.74,
+   "pnl": 10.34,
+   "r": 0.4017,
+   "reason": "time",
+   "score": 67.3,
+   "side": "sell",
+   "stop": 3936.94,
+   "target": 3896.4
+  },
+  {
+   "attempt": 1,
+   "entry": 4044.433,
+   "entry_ts": 1793790180,
+   "exit": 4035.24,
+   "exit_ts": 1793794260,
+   "fingerprint": "edd779e80c9c",
+   "hold_min": 68.0,
+   "id": "bt-0015",
+   "kind": "FVG",
+   "lots": 0.03,
+   "offer_ts": 1793790120,
+   "planned_loss": 33.34,
+   "pnl": -27.58,
+   "r": -0.8272,
+   "reason": "stop",
+   "score": 63.2,
+   "side": "buy",
+   "stop": 4035.54,
+   "target": 4068.95
+  }
+ ],
+ "verdict": [
+  "NOT ENOUGH TRADES",
+  "15 trades, and 100 are needed before a result means anything. The numbers below describe this sample only"
+ ],
+ "weekdays": 20
+}

@@ -9,6 +9,7 @@
   python3 -m xauusd.cli config-check
   python3 -m xauusd.cli fetch-calendar | calendar | blackout | usd-context | headlines   (see news_cli.py)
   python3 -m xauusd.cli signal [--spread 0.6] [--at ISO] [--json]                        (Phase 7, see signals_cli.py)
+  python3 -m xauusd.cli backtest --period dev|validation|final|all [--sensitivity]       (Phase 9, see backtest_cli.py)
 """
 from __future__ import annotations
 
@@ -20,7 +21,7 @@ import sys
 import time
 
 from .config import challenge_blockers, instrument_blockers, load_challenge, load_instrument
-from . import news_cli, risk_cli, signals_cli
+from . import backtest_cli, news_cli, risk_cli, signals_cli
 from .data import dukascopy, twelvedata, yahoo
 from .data.clock import MarketClock
 from .data.csv_import import parse_csv
@@ -343,6 +344,7 @@ def main(argv=None) -> int:
     news_cli.register(sub)
     signals_cli.register(sub)
     risk_cli.register(sub)
+    backtest_cli.register(sub)
     a = p.parse_args(argv)
     os.makedirs(os.path.dirname(a.db), exist_ok=True)
     store = CandleStore(a.db)

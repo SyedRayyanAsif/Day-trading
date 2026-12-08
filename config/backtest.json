@@ -1,0 +1,21 @@
+{
+  "_note": "Phase 9 settings. Chosen BEFORE any backtest result was seen and not tuned afterwards. The three periods are chronological and never overlap: development is where problems are looked for, validation is a later period looked at after the development run, and the final period is run ONCE (reports/final_test_record.json). If a result makes you want to change the signal or risk settings, that change is made on purpose, recorded, and the earlier periods are then no longer out of sample.",
+
+  "dev_from": {"value": "2026-08-10", "status": "assumed", "evidence": "the first Monday after the stored Twelve Data M1 history begins (2026-08-09). Earlier minutes have no M1 bars"},
+  "dev_to": {"value": "2026-10-12", "status": "assumed", "evidence": "development is the first 9 weeks. The date was fixed before any run. Day 1 of validation, exclusive end of development"},
+  "validation_to": {"value": "2026-11-09", "status": "assumed", "evidence": "validation is the next 4 weeks. The final period starts here and runs to the last stored M1 bar. It is used once"},
+  "spread": {"value": 0.55, "status": "assumed", "evidence": "Dukascopy's median spread over 8 days, the same figure as assumed_spread in config/signals.json. The terminal spread is UNKNOWN (config/instrument.json). Used for the signal engine's own spread input, for the cost of every fill and exit, and moved by the sensitivity runs"},
+  "entry_slip": {"value": 0.0, "status": "assumed", "evidence": "extra points against the user on the entry market order, on top of the spread. Zero in the base case. The sensitivity run moves it"},
+  "delay_s": {"value": 60, "status": "assumed", "evidence": "seconds from the proposal to the order reaching the terminal. A person has to read the proposal, check the terminal spread and click, so one minute is a modest assumption. The order fills at the open of the M1 bar that moment falls in. The sensitivity run moves it"},
+  "min_trades_for_verdict": {"value": 100, "status": "assumed", "evidence": "below this many trades the report gives no verdict, whatever the sign of the result. A common rule of thumb for a first look, not derived from this strategy"},
+  "bootstrap_resamples": {"value": 10000, "status": "assumed", "evidence": "resamples for the interval around the expectancy in R"},
+  "mc_paths": {"value": 10000, "status": "assumed", "evidence": "challenge attempts simulated by resampling the period's own weekdays"},
+  "mc_max_weekdays": {"value": 250, "status": "assumed", "evidence": "the firm's trading period is unlimited (stated). An attempt that has neither passed nor failed after about a year of weekdays is reported as unfinished"},
+  "shuffle_runs": {"value": 500, "status": "assumed", "evidence": "random timing runs for the permutation test"},
+  "seed": {"value": 1, "status": "assumed", "evidence": "every random draw is seeded, so a run can be repeated exactly"},
+  "sens_spreads": {"value": [0.3, 0.55, 0.8, 1.2], "status": "assumed", "evidence": "execution spreads to try, the real terminal spread being unknown. 1.2 is the system's own maximum"},
+  "sens_delays_s": {"value": [0, 60, 120, 240], "status": "assumed", "evidence": "order delays to try. The proposal expires after 300 seconds"},
+  "sens_stop_slips": {"value": [0.0, 0.3, 0.6], "status": "assumed", "evidence": "stop slippage to try, in points. 0.3 is the risk engine's allowance"},
+  "sens_holds_min": {"value": [60, 120, 240], "status": "assumed", "evidence": "how long a trade may stay open before it is closed at the market. 120 is max_hold_minutes in config/signals.json, the span the news check covers. 240 is OUTSIDE that span and is shown for information only"},
+  "sens_risk_pcts": {"value": [0.35, 0.7, 1.0], "status": "assumed", "evidence": "per trade risk to try. 0.7 is the setting the user chose. The daily and overall limits still apply at every size"}
+}

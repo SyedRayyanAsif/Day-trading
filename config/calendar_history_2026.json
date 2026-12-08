@@ -1,0 +1,28 @@
+{
+  "_note": "Past NFP and CPI release dates, entered by hand for the Phase 9 backtest only, so that the news blackout gate can be replayed over August to early December 2026. BLS refuses automated downloads, so these dates came from web search results that quote the BLS release schedule and agree with independent calendar and news sites. They were NOT read from bls.gov itself. The loader is the same strict one as config/calendar_manual.json. The backtest treats the calendar as fresh at every replayed moment, because it cannot know how fresh it was then: that is a stated limit of the replay, not a claim that the calendar was checked daily.",
+  "coverage": [
+    {
+      "classes": [
+        "NFP",
+        "CPI"
+      ],
+      "from": "2026-08-01",
+      "to": "2026-12-04",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-08",
+      "status": "inferred",
+      "source": "web search results quoting the BLS schedule, not read from bls.gov. Releases in this span: NFP 2026-08-07, 2026-09-04, 2026-10-02, 2026-11-06, 2026-12-04 and CPI 2026-08-12, 2026-09-11, 2026-10-14, 2026-11-10. The next span starts on 2026-12-05 in config/calendar_manual.json"
+    }
+  ],
+  "events": [
+    {"class": "NFP", "at": "2026-08-07T08:30", "tz": "America/New_York", "status": "inferred", "title": "Employment Situation, July 2026", "url": "https://www.bls.gov/schedule/news_release/empsit.htm"},
+    {"class": "CPI", "at": "2026-08-12T08:30", "tz": "America/New_York", "status": "inferred", "title": "Consumer Price Index, July 2026", "url": "https://www.bls.gov/schedule/news_release/cpi.htm"},
+    {"class": "NFP", "at": "2026-09-04T08:30", "tz": "America/New_York", "status": "inferred", "title": "Employment Situation, August 2026", "url": "https://www.bls.gov/schedule/news_release/empsit.htm"},
+    {"class": "CPI", "at": "2026-09-11T08:30", "tz": "America/New_York", "status": "inferred", "title": "Consumer Price Index, August 2026", "url": "https://www.bls.gov/schedule/news_release/cpi.htm"},
+    {"class": "NFP", "at": "2026-10-02T08:30", "tz": "America/New_York", "status": "inferred", "title": "Employment Situation, September 2026", "url": "https://www.bls.gov/schedule/news_release/empsit.htm"},
+    {"class": "CPI", "at": "2026-10-14T08:30", "tz": "America/New_York", "status": "inferred", "title": "Consumer Price Index, September 2026", "url": "https://www.bls.gov/schedule/news_release/cpi.htm"},
+    {"class": "NFP", "at": "2026-11-06T08:30", "tz": "America/New_York", "status": "inferred", "title": "Employment Situation, October 2026", "url": "https://www.bls.gov/schedule/news_release/empsit.htm"},
+    {"class": "CPI", "at": "2026-11-10T08:30", "tz": "America/New_York", "status": "inferred", "title": "Consumer Price Index, October 2026", "url": "https://www.bls.gov/schedule/news_release/cpi.htm"},
+    {"class": "NFP", "at": "2026-12-04T08:30", "tz": "America/New_York", "status": "inferred", "title": "Employment Situation, November 2026", "url": "https://www.bls.gov/schedule/news_release/empsit.htm"}
+  ]
+}
