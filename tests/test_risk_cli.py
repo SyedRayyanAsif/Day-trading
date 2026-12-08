@@ -11,7 +11,7 @@ from unittest import mock
 from xauusd import cli, risk_cli, signals_cli
 from xauusd.data import twelvedata
 from xauusd.data.store import CandleStore
-from tests.risk_helpers import BY, DAY, NOW
+from tests.risk_helpers import BY, DAY, NOW, reference_config_dir
 from tests.test_signal_engine import CLEAR
 
 ISO = "2026-12-01T10:41:00Z"
@@ -29,12 +29,15 @@ class CliCase(unittest.TestCase):
             store.upsert("XAUUSD", twelvedata.SOURCE, tf, cs)
         store.close()
         self.clock = NOW - 2 * DAY
+        self.cfg_dir = reference_config_dir(os.path.join(self.dir, "config"))      # pinned settings, not the shipped ones
 
     def run_cli(self, *args, now=None, clear=True):
         out, err = io.StringIO(), io.StringIO()
         t = [self.clock if now is None else now]
         with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err), contextlib.ExitStack() as stack:
             stack.enter_context(mock.patch("time.time", lambda: t[0]))
+            stack.enter_context(mock.patch.object(risk_cli, "CFG", self.cfg_dir))
+            stack.enter_context(mock.patch.object(signals_cli, "CFG", self.cfg_dir))
             if clear:
                 stack.enter_context(mock.patch.object(signals_cli.blackout, "check", return_value=CLEAR))
             try:

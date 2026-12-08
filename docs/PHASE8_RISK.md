@@ -70,7 +70,7 @@ lots         = the largest lot on the grid whose loss at the stop fits EVERY lim
 
 The stop distance is measured from the worst fill (the far edge of the entry zone, spread paid), so it is the worst the trade can cost if the stop is hit as planned. The limits, each a ceiling on the loss at the stop or on the lots:
 
-* per trade risk: 0.5 percent of the phase starting balance ($25)
+* per trade risk: 0.7 percent of the phase starting balance ($35), your choice of 2026-12-08
 * the room left today under the internal daily stop (2 percent, $100), measured from every candidate day start
 * the room left today under the firm's daily limit (5 percent, $250) less a 1 percent margin
 * the room left above the internal overall floor (5 percent below the start) and the firm's static floor (8 percent below) less the margin
@@ -79,7 +79,7 @@ The stop distance is measured from the worst fill (the far edge of the entry zon
 
 The tightest limit decides and is named. If even the smallest lot (0.02) would lose more than a limit allows, the trade is rejected. It is never rounded up. Money is computed in decimals, losses are rounded up to the cent and limits down, so rounding only ever makes a trade look slightly worse.
 
-Worked example (the Phase 7 test story): the stop is 4.7104 points from the worst fill, so a lot loses (4.7104 + 0.30) / 0.01 = $501.04. The budget of $25 allows 0.0499 lots, so the answer is 0.04 lots, which loses $20.05 at the stop. 0.05 lots would lose $25.05, which is over.
+Worked example (the Phase 7 test story): the stop is 4.7104 points from the worst fill, so a lot loses (4.7104 + 0.30) / 0.01 = $501.04. The budget of $35 allows 0.0698 lots, so the answer is 0.06 lots, which loses $30.07 at the stop. 0.07 lots would lose $35.08, which is over. (The tests pin their own reference settings of 0.5 percent, where the same trade is 0.04 lots and $20.05, so a later change of the shipped number does not break them. The shipped numbers have their own test.)
 
 ## How open risk and the daily limit are counted
 
@@ -101,24 +101,24 @@ States: NOT_STARTED, PHASE_1, PHASE_1_PASSED_PENDING_CONFIRMATION, PHASE_2, PHAS
 * Floating profit does not count towards a pass. The tracker only says "this looks passed, stop and wait". The firm's confirmation decides.
 * A funded account is recorded but its limits are not known to this system, so nothing is proposed for it.
 
-## Your usual lot size against the 0.5 percent
+## Your usual lot size against the per trade risk
 
-You said you usually trade 0.06 or 0.08 lots in total on the $5,000 account. The plan's 0.5 percent ($25) per trade is a provisional number I chose, not a rule of the firm, and it gives noticeably smaller sizes than your habit. With slippage allowance 0.30 and commission assumed zero:
+You said you usually trade 0.06 or 0.08 lots in total on the $5,000 account, and on 2026-12-08 you chose 0.7 percent ($35) per trade. That is set in `config/risk.json` (status stated, the only setting that is your own number). With slippage allowance 0.30 and the terminal's commission of $0.00:
 
-| Stop from the worst fill | Largest size at 0.5 percent ($25) | Largest size at 1.0 percent ($50) |
-|---|---|---|
-| 6.3 points | 0.03 lots (loses $19.80) | 0.07 lots (loses $46.20) |
-| 8 points | 0.03 lots (loses $24.90) | 0.06 lots (loses $49.80) |
-| 10 points | 0.02 lots (loses $20.60) | 0.04 lots (loses $41.20) |
-| 12 points | 0.02 lots (loses $24.60) | 0.04 lots (loses $49.20) |
-| 14.3 points | rejected (0.02 would lose $29.20) | 0.03 lots (loses $43.80) |
+| Stop from the worst fill | 0.5 percent ($25) | 0.7 percent ($35), now | 1.0 percent ($50) |
+|---|---|---|---|
+| 6.3 points | 0.03 lots (loses $19.80) | 0.05 lots (loses $33.00) | 0.07 lots (loses $46.20) |
+| 8 points | 0.03 lots (loses $24.90) | 0.04 lots (loses $33.20) | 0.06 lots (loses $49.80) |
+| 10 points | 0.02 lots (loses $20.60) | 0.03 lots (loses $30.90) | 0.04 lots (loses $41.20) |
+| 12 points | 0.02 lots (loses $24.60) | 0.02 lots (loses $24.60) | 0.04 lots (loses $49.20) |
+| 14.3 points | rejected (0.02 would lose $29.20) | 0.02 lots (loses $29.20) | 0.03 lots (loses $43.80) |
 
-At 0.5 percent your usual 0.06 lots is only allowed on a stop of about 3.9 points or less, and 0.08 lots only on about 2.8 points or less, which the spread rule of Phase 7 mostly refuses anyway. At 1.0 percent, 0.06 lots fits an 8 point stop. Two full losses at 1.0 percent would use the whole internal daily stop of 2 percent ($100), and three would be a 3 percent day against the firm's 5 percent. This is your decision, and I have not changed it. The number is `risk_per_trade_pct` in `config/risk.json`, and a change shows in the settings fingerprint of every verdict. My recommendation is to keep 0.5 percent until the Phase 9 backtest says whether the setups have an edge at all.
+At 0.7 percent your usual 0.06 lots is allowed only on a stop of about 5.5 points or less, and 0.08 lots only on about 4.1 points or less. On an 8 point stop the ceiling is 0.04 lots, not 0.06. Two full losses use about $66 to $70 of the internal daily stop of $100, so the third trade of a bad day is sized down to what is left, and three losing ideas in a row lock new trades for 24 hours. The number is `risk_per_trade_pct` in `config/risk.json`, and a change shows in the settings fingerprint of every verdict. The Phase 9 backtest reports the result at 0.5, 0.7 and 1.0 percent so the choice can be read against numbers.
 
 ## What is assumed, and what is unknown
 
-* Every number in `config/risk.json` is an assumed provisional limit (16 of 16).
-* Unknown, and not invented: the spread and commission of the terminal (you said they are normal, which is not a number), its minimum and maximum lot (the 0.02 minimum and 0.01 step are inferred from your trade history), the firm's reset time and timezone, the loss basis (balance or equity), what counts as a trading day, any automation or strategy restriction, a maximum lot, a consistency rule, and the Phase 2 starting balance. The commission is assumed to be $0.00 per lot and every verdict says so.
+* Fifteen of the sixteen numbers in `config/risk.json` are assumed provisional limits. The per trade risk (0.7 percent) is your own choice.
+* Unknown, and not invented: the spread of the terminal (you said it is normal, which is not a number), its minimum and maximum lot (the 0.02 minimum and 0.01 step are inferred from your trade history), the firm's reset time and timezone, the loss basis (balance or equity), what counts as a trading day, any automation or strategy restriction, a maximum lot, a consistency rule, and the Phase 2 starting balance. The commission is $0.00 per lot, read from the terminal's own trade detail (Commission: 0.00) on 2026-12-08 and from the profits of three trades, which equal the price move x lots x 100 within a cent. That is one closed trade read, so a change in fees or a different product is not excluded, and swaps are not known.
 * The slippage allowance of 0.30 points is not measured on this terminal.
 * Whether the firm counts floating loss in the daily limit is unknown, so the engine assumes the worse case (equity based) and keeps a 1 percent margin below the firm's limits.
 * The firm's day start could be none of the five candidates. The margin covers some of that, not all.

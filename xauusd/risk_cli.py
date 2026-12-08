@@ -161,7 +161,7 @@ def cmd_size(a, store):
     lots = sorted(set([0.02, 0.03, 0.04, 0.05, 0.06, 0.08, 0.10] + list(sig.usual_total_lots)))
     r = size_trade(a.stop, min_lot=prm["min_lot"], lot_step=prm["step"], limits=[Limit("per trade risk", max_loss=budget), Limit("lots cap", max_lots=cfg.lots_cap)], **kw)
     print("Stop %.2f points from the worst fill (spread included), slippage allowance %.2f, commission $%.2f per lot%s." % (
-        a.stop, cfg.slippage_allowance, prm["commission"], " (ASSUMED)" if notes and "commission" in notes[0] else ""))
+        a.stop, cfg.slippage_allowance, prm["commission"], " (ASSUMED)" if ins.status("commission_per_lot_round_turn") == "unknown" else ""))
     print("Per trade risk %g%% of %.0f = $%.2f.  Largest size within it: %s" % (
         cfg.risk_per_trade_pct, bal, budget, ("%.2f lots (loses $%.2f)" % (r.lots, r.loss_at_lots)) if r.ok else "NONE. " + r.reason))
     print("\n  lots   loses at the stop   % of balance   within the per trade risk")
@@ -173,8 +173,8 @@ def cmd_size(a, store):
         print("  %.2f lots: %s" % (lt, "%.2f points" % room if room > 0 else "none"))
     for n in notes:
         print("Note: " + n)
-    print("The per trade risk is an assumed 0.5%% (config/risk.json). Whether to raise it is your decision: at %.1f%% the same stop could carry more lots, "
-          "and the daily and overall limits still apply." % (cfg.risk_per_trade_pct * 2))
+    print("The per trade risk is %g%% (config/risk.json, status %s). Changing it is your decision: at %.1f%% the same stop could carry more lots, "
+          "and the daily and overall limits still apply." % (cfg.risk_per_trade_pct, cfg.status("risk_per_trade_pct"), cfg.risk_per_trade_pct * 2))
     return 0
 
 

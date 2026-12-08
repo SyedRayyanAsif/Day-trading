@@ -1,9 +1,12 @@
 """Shared pieces for the Phase 8 tests: the real settings, a log builder that bypasses the file, and the Phase 7 BUY story
 proposal (hand checked: worst fill 4055.6304, stop 4050.92, risk at the worst edge 4.7104 points)."""
+import copy
 import dataclasses
+import json
 import os
+import shutil
 
-from xauusd.config import challenge_blockers, load_challenge, load_instrument
+from xauusd.config import StatusConfig, challenge_blockers, load_challenge, load_instrument
 from xauusd.data.clock import MarketClock
 from xauusd.risk import ledger
 from xauusd.risk.config import RiskConfig
@@ -15,8 +18,52 @@ from tests.test_signal_engine import BY, END, run
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CFG_DIR = os.path.join(ROOT, "config")
 CHAL = load_challenge(os.path.join(CFG_DIR, "challenge_fundedgrowx.json"))
-INS = load_instrument(os.path.join(CFG_DIR, "instrument.json"))
-RISK = RiskConfig.from_file(os.path.join(CFG_DIR, "risk.json"))
+SHIPPED_INS = load_instrument(os.path.join(CFG_DIR, "instrument.json"))
+SHIPPED_RISK = RiskConfig.from_file(os.path.join(CFG_DIR, "risk.json"))
+
+# The hand worked numbers in these tests assume exactly these settings, so they are pinned here and do not move when
+# config/risk.json or config/instrument.json is edited (the shipped files are tested on their own, see TestShippedSettings).
+REFERENCE_RISK = {"risk_per_trade_pct": 0.5, "internal_daily_stop_pct": 2.0, "internal_overall_stop_pct": 5.0, "firm_margin_pct": 1.0,
+                  "max_open_ideas": 1, "max_consecutive_losses": 3, "lockout_hours": 24, "max_spread": 1.2, "require_measured_spread": True,
+                  "slippage_allowance": 0.3, "assumed_commission_per_lot": 0.0, "lots_cap": 0.5, "snapshot_max_age_minutes": 30,
+                  "ledger_tolerance_usd": 1.0, "pnl_tolerance_usd": 3.0, "daily_boundaries_utc": [0, 21, 22, 23]}
+REFERENCE_INSTRUMENT = {"contract_size": (100, "inferred"), "tick_size": (0.01, "inferred"), "tick_value_per_lot": (1.0, "inferred"),
+                        "min_lot": (0.02, "inferred"), "lot_step": (0.01, "inferred"), "max_lot": (None, "unknown"),
+                        "commission_per_lot_round_turn": (None, "unknown"), "account_currency": ("USD", "assumed")}
+
+
+def reference_risk_fields():
+    assert set(REFERENCE_RISK) == set(SHIPPED_RISK._f), "a setting was added to config/risk.json: pin it in REFERENCE_RISK"
+    return {k: dict(f, value=REFERENCE_RISK[k], status="assumed") for k, f in SHIPPED_RISK._f.items()}
+
+
+def reference_instrument_fields():
+    fields = {k: dict(v) for k, v in SHIPPED_INS.fields.items()}
+    for k, (value, status) in REFERENCE_INSTRUMENT.items():
+        fields[k] = dict(fields[k], value=value, status=status)
+    return fields
+
+
+def reference_config_dir(dst):
+    """A copy of config/ whose risk.json and instrument.json carry the pinned reference values, for the command tests."""
+    shutil.copytree(CFG_DIR, dst)
+    raw = {k: dict(v) for k, v in reference_risk_fields().items()}
+    with open(os.path.join(CFG_DIR, "risk.json")) as fh:
+        shipped = json.load(fh)
+    out = {k: (shipped[k] if k == "_note" else {"value": raw[k]["value"], "status": raw[k]["status"], "evidence": "reference value of the tests"}) for k in shipped}
+    with open(os.path.join(dst, "risk.json"), "w") as fh:
+        json.dump(out, fh)
+    with open(os.path.join(CFG_DIR, "instrument.json")) as fh:
+        ins = json.load(fh)
+    for k, (value, status) in REFERENCE_INSTRUMENT.items():
+        ins[k] = dict(ins[k], value=value, status=status)
+    with open(os.path.join(dst, "instrument.json"), "w") as fh:
+        json.dump(ins, fh)
+    return dst
+
+
+INS = StatusConfig(reference_instrument_fields())
+RISK = RiskConfig(reference_risk_fields())
 CLOCK = MarketClock.from_file(os.path.join(CFG_DIR, "market_hours_dukascopy.json"))
 NOW = END                                                       # Tuesday 2026-12-01 10:41 UTC, the market is open
 DAY = 86400

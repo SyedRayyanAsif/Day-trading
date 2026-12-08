@@ -7,7 +7,8 @@ import unittest
 from xauusd.errors import ConfigError
 from xauusd.risk.config import RiskConfig, SPEC
 from xauusd.signals.config import SignalConfig
-from tests.risk_helpers import CFG_DIR, RISK
+from xauusd.risk import engine as E
+from tests.risk_helpers import CFG_DIR, DAY, NOW, PROPOSAL, SHIPPED_INS, SHIPPED_RISK as RISK, Log, check_named, inputs
 
 PATH = os.path.join(CFG_DIR, "risk.json")
 
@@ -34,8 +35,9 @@ def setv(name, value, status=None):
 class TestRiskConfig(unittest.TestCase):
     def test_the_shipped_file(self):
         self.assertEqual(set(RISK.values()), set(SPEC))
-        self.assertEqual(RISK.status_counts(), {"assumed": 16})                                  # every number is a provisional assumption
-        self.assertEqual((RISK.risk_per_trade_pct, RISK.internal_daily_stop_pct, RISK.internal_overall_stop_pct), (0.5, 2.0, 5.0))
+        self.assertEqual(RISK.status_counts(), {"assumed": 15, "stated": 1})                     # only the per trade risk is the user's own choice
+        self.assertEqual(RISK.status("risk_per_trade_pct"), "stated")
+        self.assertEqual((RISK.risk_per_trade_pct, RISK.internal_daily_stop_pct, RISK.internal_overall_stop_pct), (0.7, 2.0, 5.0))   # the user chose 0.7 on 2026-12-08
         self.assertEqual((RISK.max_open_ideas, RISK.max_consecutive_losses, RISK.lockout_hours), (1, 3, 24))
         self.assertEqual(RISK.daily_boundaries_utc, [0, 21, 22, 23])
         self.assertRegex(RISK.fingerprint(), r"^[0-9a-f]{12}$")
@@ -120,3 +122,28 @@ class TestRiskConfig(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestShippedSettings(unittest.TestCase):
+    """The shipped config/risk.json and config/instrument.json on the Phase 7 BUY story (the other tests pin their own reference
+    settings). Worked by hand: a lot loses (4.7104 + 0.30) / 0.01 = $501.04 with no commission. The budget is 0.7 percent of
+    $5,000 = $35.00, and 35 / 501.04 = 0.0699 lots, so the grid (0.02 plus steps of 0.01) gives 0.06 lots, which loses
+    0.06 x 501.04 = 30.0624, shown as $30.07. The user's usual 0.08 lots would lose $40.09, which is over."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.v = E.check(inputs(cfg=RISK, instrument=SHIPPED_INS))
+
+    def test_the_story_is_sized_at_the_users_choice(self):
+        v = self.v
+        self.assertTrue(v.passed, [(c.name, c.detail) for c in v.failed])
+        self.assertEqual((v.sizing.lots, v.sizing.loss_at_lots), (0.06, 30.07))
+        self.assertEqual(v.sizing.decided_by, "per trade risk (0.7% = $35.00)")
+        self.assertEqual([(u["lots"], u["loss_usd"], u["within_limits"]) for u in v.usual], [(0.06, 30.07, True), (0.08, 40.09, False)])
+
+    def test_the_commission_is_the_terminals_zero_and_not_an_assumption(self):
+        self.assertEqual(SHIPPED_INS.status("commission_per_lot_round_turn"), "stated")
+        self.assertEqual(SHIPPED_INS.fields["commission_per_lot_round_turn"]["value"], 0.0)
+        self.assertEqual(E.instrument_params(SHIPPED_INS, RISK)[0]["commission"], 0.0)
+        self.assertFalse([n for n in self.v.notes if "commission" in n])
+        self.assertTrue([n for n in self.v.notes if "maximum lot is unknown" in n])               # still not known
