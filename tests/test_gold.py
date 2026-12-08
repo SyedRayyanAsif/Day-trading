@@ -42,20 +42,24 @@ class GoldTests(unittest.TestCase):
     def test_config_file_is_the_users_settings(self):
         g = self.gcfg()
         self.assertEqual((g.sl_max_pips, g.tp_min_pips, g.lot_min, g.lot_max, g.max_losses, g.balance), (100, 100, 0.04, 0.05, 2, 5000.0))
+        self.assertEqual(g.risk_cap_pct, 0.5)
         self.assertEqual([(s[0], s[1]) for s in g.strategies], [("current_signal", 1.0), ("range_breakout", 2.0)])
 
-    def test_lot_is_005_when_the_loss_fits_and_004_otherwise(self):
-        small = self.check(6.0)
+    def test_lot_is_005_then_004_then_no_trade_at_half_a_percent(self):
+        small = self.check(4.0)                                                                # 0.05 lots lose 22.9, within $25
         self.assertEqual((small["decision"], small["lots"]), ("BUY", 0.05))
-        self.assertAlmostEqual(small["risk_usd"], 0.05 * (6.0 + 0.275 + 0.3) * 100, places=1)
+        self.assertAlmostEqual(small["risk_usd"], 0.05 * (4.0 + 0.275 + 0.3) * 100, places=1)
         self.book.set_open(None)
-        wide = self.check(9.8, tp=3.0)                                                         # 0.05 lots would lose more than 1 percent, 0.04 fits
-        self.assertEqual(wide["lots"], 0.04)
-        self.assertLessEqual(wide["risk_usd"], 50.0)
+        mid = self.check(5.0)                                                                  # 0.05 would lose 27.9, 0.04 loses 22.3
+        self.assertEqual(mid["lots"], 0.04)
+        self.assertLessEqual(mid["risk_usd"], 25.0)
+        self.book.set_open(None)
+        big = self.check(6.0)                                                                  # even 0.04 lots would lose 26.3
+        self.assertEqual(big["decision"], "NO TRADE")
+        self.assertIn("more than the cap", big["reason"])
+        self.assertIsNone(self.book.open())
 
-    def test_stop_wider_than_100_pips_is_no_trade_and_100_is_allowed(self):
-        self.assertEqual(self.check(10.0, tp=1.0)["decision"], "BUY")                          # 100 pips is 10.00 dollars of price
-        self.book.set_open(None)
+    def test_stop_wider_than_100_pips_is_no_trade(self):
         doc = self.check(10.5)
         self.assertEqual(doc["decision"], "NO TRADE")
         self.assertIn("wider", doc["reason"])
@@ -67,13 +71,13 @@ class GoldTests(unittest.TestCase):
         self.assertAlmostEqual(doc["tp_r_used"], 2.5)
         self.assertEqual(self.book.open()["tp_r"], 2.5)                                        # the paper result uses the same target
         self.book.set_open(None)
-        far = self.check(6.0, tp=3.0)                                                          # 1:3 is 180 pips: kept
+        far = self.check(5.0, tp=3.0)                                                          # 1:3 is 150 pips: kept
         self.assertEqual(far["tp_r_used"], 3.0)
 
     def test_one_trade_at_a_time(self):
-        self.assertEqual(self.check(6.0)["decision"], "BUY")
+        self.assertEqual(self.check(4.0)["decision"], "BUY")
         second = P.check(self.book, series_from(bars_before()), CLOCK, CFG, INS, "mean_reversion", 1.5, 60, T0 + 60,
-                         signal_idea=ID.Idea("mean_reversion", T0 + 60, "sell", stop_dist=6.0), sizer=G.make_sizer(self.gcfg(), CFG, INS))
+                         signal_idea=ID.Idea("mean_reversion", T0 + 60, "sell", stop_dist=4.0), sizer=G.make_sizer(self.gcfg(), CFG, INS))
         self.assertEqual(second["decision"], "NO TRADE")
         self.assertIn("still open", second["reason"])
 
@@ -94,7 +98,7 @@ class GoldTests(unittest.TestCase):
         self.assertEqual(G.losses_today(self.book, day + 86400), 0)
 
     def test_output_is_only_side_entry_sl_tp_lot_and_validity(self):
-        doc = self.check(6.0)
+        doc = self.check(4.0)
         text = G.render_trade(doc, T0 + 60, dt.timezone.utc)
         lines = text.splitlines()
         self.assertEqual(lines[0], "BUY")
