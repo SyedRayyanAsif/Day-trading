@@ -12,7 +12,8 @@ UTC = dt.timezone.utc
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CLOCK = MarketClock.from_file(os.path.join(ROOT, "config", "market_hours_dukascopy.json"))
 UTC_GRID = MarketClock.from_file(os.path.join(ROOT, "config", "market_hours_dukascopy.json"))     # the config as shipped: 4 hour bars on the UTC grid
-CLOCK.h4_anchor_utc_hours = None                                                                     # the market open rule, which the daily bars still use
+CLOCK.h4_anchor_utc_hours = None
+CLOCK.d1_anchor_utc_hours = None                                                                     # the market open rule, which the daily bars still use
 H = 3600
 
 
@@ -194,8 +195,11 @@ class TestUtcGridH4(unittest.TestCase):
         self.assertEqual(htf.bucket_start(at(2026, 12, 8, 15, 59), "H4", UTC_GRID), at(2026, 12, 8, 12))
         self.assertEqual(htf.bucket_start(at(2026, 12, 8, 16, 0), "H4", UTC_GRID), at(2026, 12, 8, 16))
 
-    def test_the_daily_bar_still_follows_the_market_open(self):
-        self.assertEqual(htf.bucket_start(at(2026, 12, 8, 10), "D1", UTC_GRID), at(2026, 12, 7, 23))
+    def test_the_daily_bar_opens_at_0000_utc_which_is_0300_on_the_terminal(self):
+        self.assertEqual(UTC_GRID.d1_anchor_utc_hours, 0)
+        self.assertEqual(htf.bucket_start(at(2026, 12, 8, 10), "D1", UTC_GRID), at(2026, 12, 8, 0))
+        self.assertEqual(htf.bucket_start(at(2026, 12, 8, 23, 59), "D1", UTC_GRID), at(2026, 12, 8, 0))
+        self.assertEqual(htf.bucket_start(at(2026, 12, 8, 23, 59), "D1", CLOCK), at(2026, 12, 8, 23))   # the market open rule, no anchor
 
     def test_a_full_bar_is_built_from_four_h1_bars_and_the_break_hour_is_not_needed(self):
         got = htf.build_htf(h1_bars(at(2026, 12, 8, 8), 4), ["H4"], at(2026, 12, 8, 13), UTC_GRID)["H4"]

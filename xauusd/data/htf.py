@@ -1,8 +1,8 @@
-"""4 hour and daily bars. Daily bars open when the market opens. Four hour bars open on the UTC grid of the terminal when the clock
-sets `h4_anchor_utc_hours` (config/market_hours_dukascopy.json: 0, so 00:00, 04:00, 08:00 UTC and so on), else they follow the
-market open like the daily bars.
+"""4 hour and daily bars. When the clock sets `h4_anchor_utc_hours` and `d1_anchor_utc_hours` (config/market_hours_dukascopy.json: 0 and 0,
+read off the user's terminal axes) the bars open on the UTC grid: 00:00, 04:00, 08:00 UTC and so on, and 00:00 UTC for a day. A Sunday
+evening gives a thin bar of the hours that were open, as the terminal's chart does. Without those settings the bars follow the market open.
 
-The market open rule, still used for the daily bars:
+The market open rule, used when no anchor is set:
 
 The user said (2026-12-08) that the terminal's 4H and 1D candles open "when market opens". The observed spot clock
 (config/market_hours_dukascopy.json) puts the open at 18:00 New York time, which is 23:00 UTC in US winter time and
@@ -38,12 +38,15 @@ def session_open(ts: int, clock) -> int:
 
 
 def bucket_start(ts: int, tf: str, clock) -> int:
-    """Start of the H4 or D1 bar holding ts. D1: the market open. H4: the UTC grid when the clock sets one, else the market open then every 4 hours."""
+    """Start of the H4 or D1 bar holding ts: the UTC grid when the clock sets one, else the market open (then every 4 hours for H4)."""
     if tf not in SUPPORTED:
         raise ValueError("only %s are built from the market open, got %r" % ("/".join(SUPPORTED), tf))
     if tf == "H4" and getattr(clock, "h4_anchor_utc_hours", None) is not None:
         anchor = int(clock.h4_anchor_utc_hours * 3600)
         return anchor + ((ts - anchor) // tf_seconds("H4")) * tf_seconds("H4")
+    if tf == "D1" and getattr(clock, "d1_anchor_utc_hours", None) is not None:
+        anchor = int(clock.d1_anchor_utc_hours * 3600)
+        return anchor + ((ts - anchor) // tf_seconds("D1")) * tf_seconds("D1")
     opened = session_open(ts, clock)
     if tf == "D1":
         return opened

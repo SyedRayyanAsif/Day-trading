@@ -24,13 +24,15 @@ DEFAULT_SESSIONS = {  # local city hours, [start, end), configurable
 class MarketClock:
     def __init__(self, tz: str = "America/New_York", open_hour: int = 17, break_start: int = 17,
                  break_end: int = 18, holidays: Optional[List[str]] = None,
-                 sessions: Optional[Dict[str, tuple]] = None, h4_anchor_utc_hours: Optional[float] = None):
+                 sessions: Optional[Dict[str, tuple]] = None, h4_anchor_utc_hours: Optional[float] = None,
+                 d1_anchor_utc_hours: Optional[float] = None):
         self.tz = ZoneInfo(tz)
         self.open_hour = open_hour
         self.break_start = break_start
         self.break_end = break_end
         self.holidays = set(holidays or [])      # local dates "YYYY-MM-DD" when the market is closed
         self.sessions = sessions or DEFAULT_SESSIONS
+        self.d1_anchor_utc_hours = d1_anchor_utc_hours   # same for daily bars: they open at this UTC hour
         self.h4_anchor_utc_hours = h4_anchor_utc_hours   # when set, 4 hour bars open at this UTC hour and every 4 hours after it, whatever the market hours
 
     @classmethod

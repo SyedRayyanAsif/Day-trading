@@ -48,10 +48,10 @@ class Built:
 def htf_note(clock: MarketClock, now: int) -> str:
     """The note that says where H4 and D1 candles open. The backtest passes the same text, so a replay and a live call match word for word."""
     opens = dt.datetime.fromtimestamp(htf.session_open(now, clock), UTC)
-    h4 = ("4 hour candles open on the UTC grid 00:00, 04:00, 08:00 and so on (read off the terminal's 4H axis)"
-          if getattr(clock, "h4_anchor_utc_hours", None) is not None else "4 hour candles open when the market opens")
-    return ("%s. Daily candles are built here from H1 bars and open when the market opens (%02d:00 %s, %02d:00 UTC at the moment), as the user says "
-            "the terminal's do. The daily open is inferred: check one terminal 1D candle" % (h4, clock.open_hour, str(clock.tz), opens.hour))
+    if getattr(clock, "h4_anchor_utc_hours", None) is not None and getattr(clock, "d1_anchor_utc_hours", None) is not None:
+        return "4 hour candles open at 00:00, 04:00, 08:00 UTC and so on and daily candles at 00:00 UTC, as read off the terminal's 4H and 1D axes"
+    return ("H4 and D1 candles are built here from H1 bars and open when the market opens (%02d:00 %s, %02d:00 UTC at the moment), as the user says "
+            "the terminal's do. That conversion is inferred: check one terminal 1D candle" % (clock.open_hour, str(clock.tz), opens.hour))
 
 
 def build_decision(db: str, store, symbol: str, source: str, spread, now: int, replay: bool = False) -> Built:

@@ -748,7 +748,7 @@ class TestSignalCli(unittest.TestCase):
             self.assertIn("no H1 bars of XAUUSD/twelvedata stored", err)
             self.assertEqual(out, "")
 
-    def test_h4_and_d1_come_from_h1_at_the_market_open_not_from_stored_rows(self):
+    def test_h4_and_d1_come_from_h1_on_the_terminal_grid_not_from_stored_rows(self):
         poisoned = dict(BY)
         poisoned["H4"] = mirror(BY["H4"])                                                   # stored 4 hour and daily rows are ignored, so garbage there changes nothing
         poisoned["D1"] = mirror(BY["D1"])
@@ -756,7 +756,7 @@ class TestSignalCli(unittest.TestCase):
             code, out, err = self.run_cli(self.make_db(d, poisoned), "--at", self.ISO, "--spread", "0.40", clear=True)
             self.assertEqual(code, 0, out + err)
             self.assertIn("stop             4050.92", out)
-            self.assertIn("open when the market opens (18:00 America/New_York, 23:00 UTC at the moment)", out)
+            self.assertIn("4 hour candles open at 00:00, 04:00, 08:00 UTC and so on and daily candles at 00:00 UTC", out)
 
     def test_replay_only_sees_bars_closed_by_the_replay_time(self):
         with tempfile.TemporaryDirectory() as d:
