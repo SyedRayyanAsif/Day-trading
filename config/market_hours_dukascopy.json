@@ -1,8 +1,9 @@
 {
-  "_note": "Dukascopy spot XAUUSD as observed in its files for 2026-11-02 to 2026-11-09 (US standard time): the last Friday bar is 17:00 New York, the daily break is 17:00 to 18:00 New York Monday to Thursday, and the first Sunday bar is 18:00 New York. Used only to validate Dukascopy data. These are NOT confirmed FundedGrowX hours, which are still unknown.",
+  "_note": "Dukascopy spot XAUUSD as observed in its files for 2026-11-02 to 2026-11-09 (US standard time): the last Friday bar is 17:00 New York, the daily break is 17:00 to 18:00 New York Monday to Thursday, and the first Sunday bar is 18:00 New York. Used only to validate Dukascopy data. These are NOT confirmed FundedGrowX hours, which are still unknown. h4_anchor_utc_hours: on 2026-12-08 the user's terminal 4H chart showed candle times 03:00, 07:00, 11:00 and 19:00 in terminal time (UTC+3), that is 00:00, 04:00, 08:00 and 16:00 UTC, so 4 hour candles are built on that grid. Read off axis labels, not off a candle tooltip. The daily candle open is still the inferred market open (no 1D chart seen).",
   "tz": "America/New_York",
   "open_hour": 18,
   "break_start": 17,
   "break_end": 18,
-  "holidays": []
+  "holidays": [],
+  "h4_anchor_utc_hours": 0
 }

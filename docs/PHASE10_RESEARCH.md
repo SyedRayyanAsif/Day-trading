@@ -54,3 +54,21 @@ Shows BUY, SELL or NO TRADE with entry, stop, target, lots and risk, logs every 
 * 51 tries on 17 months: a negative table is believable, a positive one would not have been.
 * The simple strategies are textbook versions. Other rules, markets or timeframes were not tried, and that is not a claim that nothing works.
 * The challenge rules (daily and overall loss limits) are not applied in the research, only in Phase 8.
+
+
+## Update 2026-12-08: 4 hour candles moved to the terminal's grid, Current signal rerun once
+
+The user's terminal 4H axis showed candle times 03:00, 07:00, 11:00 and 19:00 in terminal time (UTC+3), that is 00:00, 04:00, 08:00 and 16:00 UTC. The engine had built 4 hour candles from the market open (23:00 UTC), three hours out of step with 4 hour candles that the terminal shows. `config/market_hours_dukascopy.json` now sets `h4_anchor_utc_hours` to 0. Daily candles still open at the market open (no 1D chart has been seen). Only the Current signal reads H4, so the other strategies are unchanged.
+
+The Current signal was rescanned over both blocks and evaluated once (`reports/research_current_signal_h4fix.json`). The setting was picked on the older block only.
+
+| | Before the fix | After the fix |
+|---|---|---|
+| Older block pick | 1.5 R, 240 min, 79 trades, -0.085 R | 3 R, 60 min, 81 trades, -0.071 R |
+| Newer block trades | 70 | 69 |
+| Newer block net profit (risk 0.7 percent) | +$386 | -$288 |
+| Win rate, average win, average loss | 51.4 percent, $43.62, -$34.84 | 49.3 percent, $22.86, -$30.44 |
+| Average per trade, 95 percent range | +0.16 R (-0.11 to +0.42) | -0.12 R (-0.33 to +0.09) |
+| Maximum drawdown | 6.0 percent | 10.8 percent |
+
+The earlier profit of the Current signal on the newer block did not survive the correction. Neither version is reliably profitable, and the newer block has now been looked at twice for this strategy.

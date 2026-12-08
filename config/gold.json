@@ -4,13 +4,14 @@
   "pip_size": {"value": 0.10, "status": "assumed", "evidence": "price points of gold in one pip, the usual XAUUSD convention (100 pips = 10.00 dollars of price). Check one trade on your terminal"},
   "sl_max_pips": {"value": 100, "status": "stated", "evidence": "the user asked for a stop of at most 100 pips on 2026-12-08. A setup whose stop is wider is NO TRADE, the stop is not moved"},
   "tp_min_pips": {"value": 100, "status": "stated", "evidence": "the user asked for a take profit of at least 100 pips, or 1:1, 1:2, 1:3. The target is the strategy's multiple of the stop, and never closer than this"},
-  "lot_min": {"value": 0.04, "status": "stated", "evidence": "the user asked for 0.04 to 0.05 lots on 2026-12-08, replacing the earlier 0.5 percent rule and 0.04 cap"},
-  "lot_max": {"value": 0.05, "status": "stated", "evidence": "see lot_min. The lot is 0.05 when the loss at the stop fits the 0.5 percent cap, otherwise 0.04, otherwise NO TRADE"},
-  "risk_cap_pct": {"value": 0.5, "status": "stated", "evidence": "the user chose 0.5 percent per trade on 2026-12-08 and repeated it after the 0.04 to 0.05 lot request. A setup whose loss at the stop (stop, half the spread and slippage) would exceed this percent of the account even at the smallest lot (lot_min) is NO TRADE"},
+  "lot_min": {"value": 0.02, "status": "stated", "evidence": "the user asked for lots from 0.02 to 0.05 on 2026-12-08 (0.02 is also a lot the terminal history shows was traded). It replaces the earlier 0.04 to 0.05"},
+  "lot_max": {"value": 0.05, "status": "stated", "evidence": "see lot_min. The lot is the largest one from 0.05 down to 0.02 whose loss at the stop fits the cap, otherwise NO TRADE"},
+  "lot_step": {"value": 0.01, "status": "inferred", "evidence": "the terminal's lot buttons are plus and minus 0.01 and 0.1"},
+  "risk_cap_pct": {"value": 0.5, "status": "stated", "evidence": "the user chose 0.5 percent per trade on 2026-12-08 and asked that no trade risks more than $25, which is 0.5 percent of $5,000. A setup whose loss at the stop (stop, half the spread and slippage) would exceed this percent of the account even at the smallest lot (lot_min) is NO TRADE"},
   "max_losses_per_day": {"value": 2, "status": "stated", "evidence": "the user asked to stop for the day after 2 losses. A day is a UTC day, a loss is a trade that ended below zero"},
   "strategies": {
     "value": [
-      {"name": "current_signal", "tp_r": 1.0, "hold_min": 240},
+      {"name": "current_signal", "tp_r": 3.0, "hold_min": 60},
       {"name": "range_breakout", "tp_r": 2.0, "hold_min": 60}
     ],
     "status": "assumed",

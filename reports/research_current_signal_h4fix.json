@@ -1,0 +1,411 @@
+{
+ "note": "Current signal rescanned after the 4 hour candles were moved to the terminal's UTC grid. One rerun, newer block looked at once per pick.",
+ "older_rows": [
+  {
+   "key": "current_signal|tp=1|hold=60",
+   "strategy": "current_signal",
+   "tp_r": 1.0,
+   "hold_min": 60,
+   "trades": 83,
+   "win_rate": 0.4096,
+   "expectancy_r": -0.1375,
+   "net_pnl": -389.8,
+   "profit_factor": 0.675,
+   "max_drawdown_pct": 9.41,
+   "expectancy_r_ci": [
+    -0.30010602409638554,
+    0.0373855421686747
+   ],
+   "first_half_r": -0.003,
+   "second_half_r": -0.1648,
+   "first_half_n": 14,
+   "second_half_n": 69
+  },
+  {
+   "key": "current_signal|tp=1|hold=120",
+   "strategy": "current_signal",
+   "tp_r": 1.0,
+   "hold_min": 120,
+   "trades": 80,
+   "win_rate": 0.4875,
+   "expectancy_r": -0.0865,
+   "net_pnl": -243.67,
+   "profit_factor": 0.808,
+   "max_drawdown_pct": 6.31,
+   "expectancy_r_ci": [
+    -0.28429125,
+    0.11020624999999999
+   ],
+   "first_half_r": -0.0511,
+   "second_half_r": -0.094,
+   "first_half_n": 14,
+   "second_half_n": 66
+  },
+  {
+   "key": "current_signal|tp=1|hold=240",
+   "strategy": "current_signal",
+   "tp_r": 1.0,
+   "hold_min": 240,
+   "trades": 80,
+   "win_rate": 0.4875,
+   "expectancy_r": -0.0879,
+   "net_pnl": -248.35,
+   "profit_factor": 0.819,
+   "max_drawdown_pct": 6.89,
+   "expectancy_r_ci": [
+    -0.29253,
+    0.11970125000000001
+   ],
+   "first_half_r": -0.0511,
+   "second_half_r": -0.0957,
+   "first_half_n": 14,
+   "second_half_n": 66
+  },
+  {
+   "key": "current_signal|tp=1.5|hold=60",
+   "strategy": "current_signal",
+   "tp_r": 1.5,
+   "hold_min": 60,
+   "trades": 82,
+   "win_rate": 0.4024,
+   "expectancy_r": -0.1023,
+   "net_pnl": -292.52,
+   "profit_factor": 0.758,
+   "max_drawdown_pct": 9.83,
+   "expectancy_r_ci": [
+    -0.2921268292682927,
+    0.08153292682926828
+   ],
+   "first_half_r": 0.0681,
+   "second_half_r": -0.1374,
+   "first_half_n": 14,
+   "second_half_n": 68
+  },
+  {
+   "key": "current_signal|tp=1.5|hold=120",
+   "strategy": "current_signal",
+   "tp_r": 1.5,
+   "hold_min": 120,
+   "trades": 79,
+   "win_rate": 0.4177,
+   "expectancy_r": -0.1113,
+   "net_pnl": -307.85,
+   "profit_factor": 0.779,
+   "max_drawdown_pct": 10.03,
+   "expectancy_r_ci": [
+    -0.32522278481012656,
+    0.10794050632911392
+   ],
+   "first_half_r": -0.0777,
+   "second_half_r": -0.1185,
+   "first_half_n": 14,
+   "second_half_n": 65
+  },
+  {
+   "key": "current_signal|tp=1.5|hold=240",
+   "strategy": "current_signal",
+   "tp_r": 1.5,
+   "hold_min": 240,
+   "trades": 79,
+   "win_rate": 0.3924,
+   "expectancy_r": -0.0759,
+   "net_pnl": -217.34,
+   "profit_factor": 0.862,
+   "max_drawdown_pct": 8.57,
+   "expectancy_r_ci": [
+    -0.32054050632911396,
+    0.16333670886075952
+   ],
+   "first_half_r": -0.0901,
+   "second_half_r": -0.0728,
+   "first_half_n": 14,
+   "second_half_n": 65
+  },
+  {
+   "key": "current_signal|tp=2|hold=60",
+   "strategy": "current_signal",
+   "tp_r": 2.0,
+   "hold_min": 60,
+   "trades": 81,
+   "win_rate": 0.3951,
+   "expectancy_r": -0.0868,
+   "net_pnl": -248.45,
+   "profit_factor": 0.794,
+   "max_drawdown_pct": 9.9,
+   "expectancy_r_ci": [
+    -0.26735679012345676,
+    0.11890123456790123
+   ],
+   "first_half_r": 0.1341,
+   "second_half_r": -0.133,
+   "first_half_n": 14,
+   "second_half_n": 67
+  },
+  {
+   "key": "current_signal|tp=2|hold=120",
+   "strategy": "current_signal",
+   "tp_r": 2.0,
+   "hold_min": 120,
+   "trades": 77,
+   "win_rate": 0.4026,
+   "expectancy_r": -0.1366,
+   "net_pnl": -364.51,
+   "profit_factor": 0.735,
+   "max_drawdown_pct": 11.4,
+   "expectancy_r_ci": [
+    -0.374974025974026,
+    0.09945584415584416
+   ],
+   "first_half_r": -0.0117,
+   "second_half_r": -0.1644,
+   "first_half_n": 14,
+   "second_half_n": 63
+  },
+  {
+   "key": "current_signal|tp=2|hold=240",
+   "strategy": "current_signal",
+   "tp_r": 2.0,
+   "hold_min": 240,
+   "trades": 77,
+   "win_rate": 0.3506,
+   "expectancy_r": -0.1445,
+   "net_pnl": -387.03,
+   "profit_factor": 0.759,
+   "max_drawdown_pct": 10.22,
+   "expectancy_r_ci": [
+    -0.4054116883116883,
+    0.12284155844155845
+   ],
+   "first_half_r": -0.1684,
+   "second_half_r": -0.1392,
+   "first_half_n": 14,
+   "second_half_n": 63
+  },
+  {
+   "key": "current_signal|tp=3|hold=60",
+   "strategy": "current_signal",
+   "tp_r": 3.0,
+   "hold_min": 60,
+   "trades": 81,
+   "win_rate": 0.3951,
+   "expectancy_r": -0.0705,
+   "net_pnl": -205.47,
+   "profit_factor": 0.829,
+   "max_drawdown_pct": 9.46,
+   "expectancy_r_ci": [
+    -0.2697555555555556,
+    0.15667283950617283
+   ],
+   "first_half_r": 0.0171,
+   "second_half_r": -0.0888,
+   "first_half_n": 14,
+   "second_half_n": 67
+  },
+  {
+   "key": "current_signal|tp=3|hold=120",
+   "strategy": "current_signal",
+   "tp_r": 3.0,
+   "hold_min": 120,
+   "trades": 77,
+   "win_rate": 0.3896,
+   "expectancy_r": -0.1454,
+   "net_pnl": -387.23,
+   "profit_factor": 0.723,
+   "max_drawdown_pct": 12.1,
+   "expectancy_r_ci": [
+    -0.3748714285714285,
+    0.09905714285714289
+   ],
+   "first_half_r": -0.1488,
+   "second_half_r": -0.1446,
+   "first_half_n": 14,
+   "second_half_n": 63
+  },
+  {
+   "key": "current_signal|tp=3|hold=240",
+   "strategy": "current_signal",
+   "tp_r": 3.0,
+   "hold_min": 240,
+   "trades": 77,
+   "win_rate": 0.3377,
+   "expectancy_r": -0.1666,
+   "net_pnl": -442.91,
+   "profit_factor": 0.727,
+   "max_drawdown_pct": 11.92,
+   "expectancy_r_ci": [
+    -0.43917272727272727,
+    0.11674155844155845
+   ],
+   "first_half_r": -0.3016,
+   "second_half_r": -0.1366,
+   "first_half_n": 14,
+   "second_half_n": 63
+  },
+  {
+   "key": "current_signal|tp=native|hold=60",
+   "strategy": "current_signal",
+   "tp_r": "native",
+   "hold_min": 60,
+   "trades": 81,
+   "win_rate": 0.3827,
+   "expectancy_r": -0.1266,
+   "net_pnl": -354.21,
+   "profit_factor": 0.709,
+   "max_drawdown_pct": 10.01,
+   "expectancy_r_ci": [
+    -0.31536049382716047,
+    0.0827925925925926
+   ],
+   "first_half_r": 0.0171,
+   "second_half_r": -0.1567,
+   "first_half_n": 14,
+   "second_half_n": 67
+  },
+  {
+   "key": "current_signal|tp=native|hold=120",
+   "strategy": "current_signal",
+   "tp_r": "native",
+   "hold_min": 120,
+   "trades": 77,
+   "win_rate": 0.3766,
+   "expectancy_r": -0.1745,
+   "net_pnl": -459.06,
+   "profit_factor": 0.678,
+   "max_drawdown_pct": 13.34,
+   "expectancy_r_ci": [
+    -0.41401558441558445,
+    0.09203116883116884
+   ],
+   "first_half_r": -0.1386,
+   "second_half_r": -0.1825,
+   "first_half_n": 14,
+   "second_half_n": 63
+  },
+  {
+   "key": "current_signal|tp=native|hold=240",
+   "strategy": "current_signal",
+   "tp_r": "native",
+   "hold_min": 240,
+   "trades": 77,
+   "win_rate": 0.3247,
+   "expectancy_r": -0.1968,
+   "net_pnl": -516.6,
+   "profit_factor": 0.688,
+   "max_drawdown_pct": 13.05,
+   "expectancy_r_ci": [
+    -0.46376753246753244,
+    0.08813116883116884
+   ],
+   "first_half_r": -0.2914,
+   "second_half_r": -0.1758,
+   "first_half_n": 14,
+   "second_half_n": 63
+  }
+ ],
+ "any_setting": {
+  "older": {
+   "key": "current_signal|tp=3|hold=60",
+   "strategy": "current_signal",
+   "tp_r": 3.0,
+   "hold_min": 60,
+   "trades": 81,
+   "win_rate": 0.3951,
+   "expectancy_r": -0.0705,
+   "net_pnl": -205.47,
+   "profit_factor": 0.829,
+   "max_drawdown_pct": 9.46,
+   "expectancy_r_ci": [
+    -0.2697555555555556,
+    0.15667283950617283
+   ],
+   "first_half_r": 0.0171,
+   "second_half_r": -0.0888,
+   "first_half_n": 14,
+   "second_half_n": 67
+  },
+  "why": "failed the older rule, best older expectancy",
+  "newer": {
+   "trades": 69,
+   "wins": 34,
+   "losses": 35,
+   "flat": 0,
+   "win_rate": 0.4928,
+   "win_rate_ci": [
+    0.3783222449110342,
+    0.6079493361635164
+   ],
+   "net_pnl": -288.16,
+   "avg_win": 22.86,
+   "avg_loss": -30.44,
+   "profit_factor": 0.73,
+   "expectancy_usd": -4.18,
+   "expectancy_r": -0.1201,
+   "expectancy_r_ci": [
+    -0.3263231884057971,
+    0.09218840579710144
+   ],
+   "avg_hold_min": 48.5,
+   "final_balance": 4711.84,
+   "max_drawdown_usd": 549.11,
+   "max_drawdown_pct": 10.84,
+   "longest_losing_streak": 4
+  },
+  "verdict": [
+   "NOT ENOUGH TRADES",
+   "69 trades, and 100 are needed before a result means anything. The numbers below describe this sample only"
+  ]
+ },
+ "gold_1_2_3R": {
+  "older": {
+   "key": "current_signal|tp=3|hold=60",
+   "strategy": "current_signal",
+   "tp_r": 3.0,
+   "hold_min": 60,
+   "trades": 81,
+   "win_rate": 0.3951,
+   "expectancy_r": -0.0705,
+   "net_pnl": -205.47,
+   "profit_factor": 0.829,
+   "max_drawdown_pct": 9.46,
+   "expectancy_r_ci": [
+    -0.2697555555555556,
+    0.15667283950617283
+   ],
+   "first_half_r": 0.0171,
+   "second_half_r": -0.0888,
+   "first_half_n": 14,
+   "second_half_n": 67
+  },
+  "why": "failed the older rule, best older expectancy",
+  "newer": {
+   "trades": 69,
+   "wins": 34,
+   "losses": 35,
+   "flat": 0,
+   "win_rate": 0.4928,
+   "win_rate_ci": [
+    0.3783222449110342,
+    0.6079493361635164
+   ],
+   "net_pnl": -288.16,
+   "avg_win": 22.86,
+   "avg_loss": -30.44,
+   "profit_factor": 0.73,
+   "expectancy_usd": -4.18,
+   "expectancy_r": -0.1201,
+   "expectancy_r_ci": [
+    -0.3263231884057971,
+    0.09218840579710144
+   ],
+   "avg_hold_min": 48.5,
+   "final_balance": 4711.84,
+   "max_drawdown_usd": 549.11,
+   "max_drawdown_pct": 10.84,
+   "longest_losing_streak": 4
+  },
+  "verdict": [
+   "NOT ENOUGH TRADES",
+   "69 trades, and 100 are needed before a result means anything. The numbers below describe this sample only"
+  ]
+ }
+}

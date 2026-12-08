@@ -6,12 +6,12 @@ One command that watches live XAUUSD with the Current signal and Range breakout.
 
 * Checks every minute. When a setup appears it plays a sound and shows only: BUY or SELL, entry, SL, TP, lot and how long the signal is valid (5 minutes).
 * Stop at most 100 pips (1 pip = 0.10 dollars of price, so 100 pips is 10.00). A setup whose stop is wider is NO TRADE: the stop is never moved.
-* Target is the strategy's multiple of the stop (1:1 for the Current signal, 1:2 for Range breakout) and never closer than 100 pips.
-* Risk is 0.5 percent of $5,000, which is $25, counting the stop, half the spread and slippage. The lot is 0.05 if that fits, else 0.04. If even 0.04 would risk more than $25 it is NO TRADE. With the assumed costs that means a stop up to about 4.4 dollars (44 pips) at 0.05 lots and about 5.7 dollars (57 pips) at 0.04 lots.
+* Target is the strategy's multiple of the stop (1:3 and a 60 minute exit for the Current signal, 1:2 and 60 minutes for Range breakout) and never closer than 100 pips.
+* Risk is never above $25 (0.5 percent of $5,000), counting the stop, half the spread and slippage. The lot is the largest from 0.05 down to 0.02 (steps of 0.01) that fits. If even 0.02 would lose more than $25 it is NO TRADE. With the assumed costs, 0.05 lots fit a stop up to about $4.40 (44 pips), 0.04 up to $5.70, 0.03 up to $7.75, 0.02 up to $11.90. The 100 pip stop limit comes first.
 * One trade is shown at a time. The next setup waits until the shown trade would have ended by its stop, target or time exit, judged from the stored prices.
 * The news block stays on (`config/news.json`, fail closed). New entries only 07:00 to 17:00 UTC, none 12:00 to 14:30 UTC (the research rule).
 * After 2 losses in a UTC day it stops until the next day.
-* Settings and their status: `config/gold.json`. The multiples and time exits (240 and 60 minutes) are the best of 1:1, 1:2 and 1:3 on the older data of `docs/PHASE10_RESEARCH.md`, where every one of them lost money. The 100 pip limits and the 0.04 to 0.05 lots were never tested. Neither strategy is proven profitable.
+* Settings and their status: `config/gold.json`. The multiples and time exits are the best of 1:1, 1:2 and 1:3 on the older data of `docs/PHASE10_RESEARCH.md`, where every one of them lost money. The 100 pip limits and the lot rule were never tested. Neither strategy is proven profitable.
 
 ## Install and start
 

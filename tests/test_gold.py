@@ -41,23 +41,25 @@ class GoldTests(unittest.TestCase):
 
     def test_config_file_is_the_users_settings(self):
         g = self.gcfg()
-        self.assertEqual((g.sl_max_pips, g.tp_min_pips, g.lot_min, g.lot_max, g.max_losses, g.balance), (100, 100, 0.04, 0.05, 2, 5000.0))
+        self.assertEqual((g.sl_max_pips, g.tp_min_pips, g.lot_min, g.lot_max, g.max_losses, g.balance), (100, 100, 0.02, 0.05, 2, 5000.0))
         self.assertEqual(g.risk_cap_pct, 0.5)
-        self.assertEqual([(s[0], s[1]) for s in g.strategies], [("current_signal", 1.0), ("range_breakout", 2.0)])
+        self.assertEqual([(s[0], s[1]) for s in g.strategies], [("current_signal", 3.0), ("range_breakout", 2.0)])
 
-    def test_lot_is_005_then_004_then_no_trade_at_half_a_percent(self):
-        small = self.check(4.0)                                                                # 0.05 lots lose 22.9, within $25
-        self.assertEqual((small["decision"], small["lots"]), ("BUY", 0.05))
-        self.assertAlmostEqual(small["risk_usd"], 0.05 * (4.0 + 0.275 + 0.3) * 100, places=1)
-        self.book.set_open(None)
-        mid = self.check(5.0)                                                                  # 0.05 would lose 27.9, 0.04 loses 22.3
-        self.assertEqual(mid["lots"], 0.04)
-        self.assertLessEqual(mid["risk_usd"], 25.0)
-        self.book.set_open(None)
-        big = self.check(6.0)                                                                  # even 0.04 lots would lose 26.3
-        self.assertEqual(big["decision"], "NO TRADE")
-        self.assertIn("more than the cap", big["reason"])
-        self.assertIsNone(self.book.open())
+    def test_lot_is_the_largest_from_005_to_002_that_fits_25_dollars(self):
+        for stop, lots in ((4.0, 0.05), (5.0, 0.04), (7.0, 0.03), (10.0, 0.02)):
+            self.book.set_open(None)
+            doc = self.check(stop, tp=2.0)
+            self.assertEqual((doc["decision"], doc["lots"]), ("BUY", lots), stop)
+            self.assertLessEqual(doc["risk_usd"], 25.0)                                        # never above $25, counting the spread and slippage
+            self.assertAlmostEqual(doc["risk_usd"], lots * (stop + 0.275 + 0.3) * 100, places=1)
+            self.book.log_signal({"decision": "x"})
+
+    def test_no_trade_when_even_002_lots_would_lose_more_than_25(self):
+        g = self.gcfg()
+        size = G.make_sizer(g, CFG, INS)
+        self.assertEqual(size(11.9)["lots"], 0.02)
+        self.assertEqual(size(12.0)["lots"], 0.0)                                              # 0.02 x (12.0 + 0.575) x 100 = 25.15
+        self.assertIn("more than the cap", size(12.0)["note"])
 
     def test_stop_wider_than_100_pips_is_no_trade(self):
         doc = self.check(10.5)

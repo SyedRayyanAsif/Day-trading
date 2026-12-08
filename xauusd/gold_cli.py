@@ -51,6 +51,7 @@ class GoldConfig:
             self.tp_min_pips = float(v["tp_min_pips"])
             self.lot_min = float(v["lot_min"])
             self.lot_max = float(v["lot_max"])
+            self.lot_step = float(v["lot_step"])
             self.risk_cap_pct = float(v["risk_cap_pct"])
             self.max_losses = int(v["max_losses_per_day"])
             self.strategies = [(s["name"], float(s["tp_r"]), int(s["hold_min"])) for s in v["strategies"]]
@@ -60,7 +61,7 @@ class GoldConfig:
             self.history_days = int(v["history_days"])
         except (KeyError, TypeError, ValueError) as exc:
             raise ConfigError("config/gold.json is malformed: %s" % exc)
-        if not (0 < self.pip <= 1 and 0 < self.sl_max_pips and 0 < self.tp_min_pips and 0 < self.lot_min <= self.lot_max <= 100 and 0 < self.risk_cap_pct <= 5
+        if not (0 < self.pip <= 1 and 0 < self.sl_max_pips and 0 < self.tp_min_pips and 0 < self.lot_step <= self.lot_min <= self.lot_max <= 100 and 0 < self.risk_cap_pct <= 5
                 and self.max_losses >= 1 and self.strategies and self.balance > 0):
             raise ConfigError("config/gold.json has a value out of range")
         for name, tp, hold in self.strategies:
@@ -92,14 +93,16 @@ def render_trade(doc: dict, now: int, tz, pip: float = 0.10) -> str:
 
 
 def make_sizer(g: "GoldConfig", rcfg: ResearchConfig, ins):
-    """The lot is 0.05 when the loss at the stop fits the risk cap, else 0.04, else no trade. The loss counts the stop, half the spread and the stop slip."""
+    """The largest lot from lot_max down to lot_min (steps of lot_step) whose loss at the stop fits the risk cap, else no trade. The loss counts the
+    stop, half the spread and the stop slip."""
     f = ins.fields
     usd_per_point = f["tick_value_per_lot"]["value"] / f["tick_size"]["value"]
     cap = round(g.balance * g.risk_cap_pct / 100.0, 2)
 
     def size(d: float) -> Dict[str, Any]:
         per_lot = (d + rcfg.spread / 2.0 + rcfg.stop_slip) * usd_per_point
-        for lots in (g.lot_max, g.lot_min):
+        n = int(round((g.lot_max - g.lot_min) / g.lot_step))
+        for lots in [round(g.lot_max - k * g.lot_step, 8) for k in range(n + 1)]:
             loss = round(lots * per_lot + 1e-9, 2)
             if loss <= cap:
                 return {"budget_usd": cap, "lots": lots, "loss_at_lots_usd": loss, "note": "%s lots, the loss at the stop is $%.2f" % (lots, loss)}

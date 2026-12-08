@@ -11,6 +11,8 @@ from xauusd.data.timeframes import Candle
 UTC = dt.timezone.utc
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CLOCK = MarketClock.from_file(os.path.join(ROOT, "config", "market_hours_dukascopy.json"))
+UTC_GRID = MarketClock.from_file(os.path.join(ROOT, "config", "market_hours_dukascopy.json"))     # the config as shipped: 4 hour bars on the UTC grid
+CLOCK.h4_anchor_utc_hours = None                                                                     # the market open rule, which the daily bars still use
 H = 3600
 
 
@@ -181,3 +183,23 @@ class TestBuild(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestUtcGridH4(unittest.TestCase):
+    def test_the_shipped_config_puts_4h_bars_on_the_utc_grid(self):
+        self.assertEqual(UTC_GRID.h4_anchor_utc_hours, 0)
+        d = at(2026, 12, 8)
+        starts = sorted({htf.bucket_start(d + k * H + 1800, "H4", UTC_GRID) for k in range(24)})
+        self.assertEqual(starts, [d + i * 4 * H for i in range(6)])                                  # 00, 04, 08, 12, 16, 20 UTC = 03, 07, 11, 15, 19, 23 terminal
+        self.assertEqual(htf.bucket_start(at(2026, 12, 8, 15, 59), "H4", UTC_GRID), at(2026, 12, 8, 12))
+        self.assertEqual(htf.bucket_start(at(2026, 12, 8, 16, 0), "H4", UTC_GRID), at(2026, 12, 8, 16))
+
+    def test_the_daily_bar_still_follows_the_market_open(self):
+        self.assertEqual(htf.bucket_start(at(2026, 12, 8, 10), "D1", UTC_GRID), at(2026, 12, 7, 23))
+
+    def test_a_full_bar_is_built_from_four_h1_bars_and_the_break_hour_is_not_needed(self):
+        got = htf.build_htf(h1_bars(at(2026, 12, 8, 8), 4), ["H4"], at(2026, 12, 8, 13), UTC_GRID)["H4"]
+        self.assertEqual([c.ts for c in got], [at(2026, 12, 8, 8)])
+        night = [c for c in h1_bars(at(2026, 12, 8, 20), 4) if c.ts != at(2026, 12, 8, 22)]               # 22:00 UTC is the daily break in winter
+        got = htf.build_htf(night, ["H4"], at(2026, 12, 9, 1), UTC_GRID)["H4"]
+        self.assertEqual([c.ts for c in got], [at(2026, 12, 8, 20)])
