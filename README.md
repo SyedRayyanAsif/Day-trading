@@ -6,7 +6,7 @@ A planned, test driven XAUUSD analysis and risk assistant for a FundedGrowX 2-st
 * Default decision is NO TRADE.
 * The risk engine is deterministic code and fails closed when a rule is unknown.
 
-Current status: Phase 9 (the backtester: the real signal and risk engines replayed over past minutes with costs, a delay and one idea at a time, plus a challenge Monte Carlo and a shuffle test, `docs/PHASE9_BACKTEST.md`; on the data available no edge is shown and the sample is too small for a verdict) built on Phase 8 (position sizing from the stop, the 18 check risk engine and the challenge tracker, practice mode only, `docs/PHASE8_RISK.md`) built on Phase 7 (the signal engine: BUY, SELL or NO TRADE with every gate shown, proposals only and unsized, `docs/PHASE7_SIGNALS.md`) built on Phase 6 (scheduled news calendar, blackout check, USD context and headlines, `docs/PHASE6_NEWS.md`) and Phase 5 (indicators, structure and Smart Money detectors, `docs/PHASE5_RULES.md`), the Phase 4 data layer, the Phase 4b Dukascopy adapter (`docs/DATA_DUKASCOPY.md`) and the Phase 4c Twelve Data spot adapter (`docs/DATA_TWELVEDATA.md`). See `docs/PHASE3_ARCHITECTURE.md` for the plan.
+Current status: Phase 10 (strategy research and paper mode, `docs/PHASE10_RESEARCH.md`: the current signal and three simple strategies on two years of M1 with costs, chosen on older data only; nothing was profitable, so no test was run on the newer data, and paper mode runs only as UNPROVEN) built on Phase 9 (the backtester: the real signal and risk engines replayed over past minutes with costs, a delay and one idea at a time, plus a challenge Monte Carlo and a shuffle test, `docs/PHASE9_BACKTEST.md`; on the data available no edge is shown and the sample is too small for a verdict) built on Phase 8 (position sizing from the stop, the 18 check risk engine and the challenge tracker, practice mode only, `docs/PHASE8_RISK.md`) built on Phase 7 (the signal engine: BUY, SELL or NO TRADE with every gate shown, proposals only and unsized, `docs/PHASE7_SIGNALS.md`) built on Phase 6 (scheduled news calendar, blackout check, USD context and headlines, `docs/PHASE6_NEWS.md`) and Phase 5 (indicators, structure and Smart Money detectors, `docs/PHASE5_RULES.md`), the Phase 4 data layer, the Phase 4b Dukascopy adapter (`docs/DATA_DUKASCOPY.md`) and the Phase 4c Twelve Data spot adapter (`docs/DATA_TWELVEDATA.md`). See `docs/PHASE3_ARCHITECTURE.md` for the plan.
 
 ```bash
 python3 -m unittest discover -s tests -t .            # 849 offline tests
@@ -33,6 +33,8 @@ python3 -m xauusd.cli account show                    # state, numbers and the r
 python3 -m xauusd.cli challenge status                # NOT_STARTED to FUNDED; passing never starts the next phase by itself
 python3 -m xauusd.cli size --stop 8                   # the largest lot size that fits every limit for a stop 8 points away
 python3 -m xauusd.cli risk-check --spread 0.6         # the signal, then BLOCKED or RISK CHECK PASSED with a size ceiling (never an approval)
+python3 -m xauusd.cli research select   # Phase 10: also research scan-signal and research test (once)
+python3 -m xauusd.cli paper check --strategy range_breakout --tp 1.5 --hold 60 --refresh   # Phase 10 paper mode, also paper weekly
 python3 -m xauusd.cli backtest --period dev --workers 4 --sensitivity --rescan-spreads 0.3,0.8   # Phase 9: also --period validation
 python3 -m xauusd.cli backtest --period final         # ONCE, on frozen code and settings. A second run is refused
 ```

@@ -1,0 +1,1038 @@
+{
+ "block": [
+  "2024-12-02 00:00",
+  "2026-05-01 00:00"
+ ],
+ "choice": null,
+ "data": {
+  "first": "2024-12-02 00:00",
+  "hash": "117f5e795a90a49f",
+  "last": "2026-04-30 23:59",
+  "m1_bars": 586617
+ },
+ "made_at_unix": 1796727170,
+ "rows": [
+  {
+   "expectancy_r": -0.031,
+   "expectancy_r_ci": [
+    -0.08599966159052454,
+    0.023597631133671745
+   ],
+   "first_half_n": 286,
+   "first_half_r": -0.0655,
+   "hold_min": 60,
+   "key": "trend_pullback|tp=1|hold=60",
+   "max_drawdown_pct": 10.73,
+   "net_pnl": -454.17,
+   "profit_factor": 0.896,
+   "second_half_n": 305,
+   "second_half_r": 0.0013,
+   "strategy": "trend_pullback",
+   "tp_r": 1.0,
+   "trades": 591,
+   "win_rate": 0.4924
+  },
+  {
+   "expectancy_r": -0.0231,
+   "expectancy_r_ci": [
+    -0.08752477718360072,
+    0.04020267379679144
+   ],
+   "first_half_n": 272,
+   "first_half_r": -0.0457,
+   "hold_min": 120,
+   "key": "trend_pullback|tp=1|hold=120",
+   "max_drawdown_pct": 12.49,
+   "net_pnl": -335.73,
+   "profit_factor": 0.936,
+   "second_half_n": 289,
+   "second_half_r": -0.0019,
+   "strategy": "trend_pullback",
+   "tp_r": 1.0,
+   "trades": 561,
+   "win_rate": 0.4848
+  },
+  {
+   "expectancy_r": -0.0187,
+   "expectancy_r_ci": [
+    -0.09877792207792208,
+    0.05461484230055658
+   ],
+   "first_half_n": 262,
+   "first_half_r": -0.0167,
+   "hold_min": 240,
+   "key": "trend_pullback|tp=1|hold=240",
+   "max_drawdown_pct": 13.0,
+   "net_pnl": -271.61,
+   "profit_factor": 0.954,
+   "second_half_n": 277,
+   "second_half_r": -0.0206,
+   "strategy": "trend_pullback",
+   "tp_r": 1.0,
+   "trades": 539,
+   "win_rate": 0.5083
+  },
+  {
+   "expectancy_r": -0.03,
+   "expectancy_r_ci": [
+    -0.08530696095076401,
+    0.03331646859083192
+   ],
+   "first_half_n": 285,
+   "first_half_r": -0.0616,
+   "hold_min": 60,
+   "key": "trend_pullback|tp=1.5|hold=60",
+   "max_drawdown_pct": 10.65,
+   "net_pnl": -441.05,
+   "profit_factor": 0.902,
+   "second_half_n": 304,
+   "second_half_r": -0.0004,
+   "strategy": "trend_pullback",
+   "tp_r": 1.5,
+   "trades": 589,
+   "win_rate": 0.4771
+  },
+  {
+   "expectancy_r": -0.03,
+   "expectancy_r_ci": [
+    -0.10810268817204301,
+    0.05002168458781362
+   ],
+   "first_half_n": 271,
+   "first_half_r": -0.064,
+   "hold_min": 120,
+   "key": "trend_pullback|tp=1.5|hold=120",
+   "max_drawdown_pct": 13.68,
+   "net_pnl": -428.39,
+   "profit_factor": 0.922,
+   "second_half_n": 287,
+   "second_half_r": 0.002,
+   "strategy": "trend_pullback",
+   "tp_r": 1.5,
+   "trades": 558,
+   "win_rate": 0.4391
+  },
+  {
+   "expectancy_r": -0.024,
+   "expectancy_r_ci": [
+    -0.11689120458891013,
+    0.06778776290630975
+   ],
+   "first_half_n": 255,
+   "first_half_r": -0.0581,
+   "hold_min": 240,
+   "key": "trend_pullback|tp=1.5|hold=240",
+   "max_drawdown_pct": 14.45,
+   "net_pnl": -338.41,
+   "profit_factor": 0.948,
+   "second_half_n": 268,
+   "second_half_r": 0.0084,
+   "strategy": "trend_pullback",
+   "tp_r": 1.5,
+   "trades": 523,
+   "win_rate": 0.4264
+  },
+  {
+   "expectancy_r": -0.0366,
+   "expectancy_r_ci": [
+    -0.09557164685908319,
+    0.028508998302207135
+   ],
+   "first_half_n": 285,
+   "first_half_r": -0.066,
+   "hold_min": 60,
+   "key": "trend_pullback|tp=2|hold=60",
+   "max_drawdown_pct": 13.72,
+   "net_pnl": -529.95,
+   "profit_factor": 0.883,
+   "second_half_n": 304,
+   "second_half_r": -0.0091,
+   "strategy": "trend_pullback",
+   "tp_r": 2.0,
+   "trades": 589,
+   "win_rate": 0.472
+  },
+  {
+   "expectancy_r": -0.0398,
+   "expectancy_r_ci": [
+    -0.11436870503597123,
+    0.042246582733812946
+   ],
+   "first_half_n": 270,
+   "first_half_r": -0.066,
+   "hold_min": 120,
+   "key": "trend_pullback|tp=2|hold=120",
+   "max_drawdown_pct": 16.18,
+   "net_pnl": -551.76,
+   "profit_factor": 0.902,
+   "second_half_n": 286,
+   "second_half_r": -0.015,
+   "strategy": "trend_pullback",
+   "tp_r": 2.0,
+   "trades": 556,
+   "win_rate": 0.4263
+  },
+  {
+   "expectancy_r": -0.0562,
+   "expectancy_r_ci": [
+    -0.16831317829457362,
+    0.04637751937984496
+   ],
+   "first_half_n": 253,
+   "first_half_r": -0.1078,
+   "hold_min": 240,
+   "key": "trend_pullback|tp=2|hold=240",
+   "max_drawdown_pct": 19.19,
+   "net_pnl": -710.27,
+   "profit_factor": 0.891,
+   "second_half_n": 263,
+   "second_half_r": -0.0065,
+   "strategy": "trend_pullback",
+   "tp_r": 2.0,
+   "trades": 516,
+   "win_rate": 0.3876
+  },
+  {
+   "expectancy_r": -0.0314,
+   "expectancy_r_ci": [
+    -0.0899125636672326,
+    0.037958064516129035
+   ],
+   "first_half_n": 285,
+   "first_half_r": -0.0608,
+   "hold_min": 60,
+   "key": "trend_pullback|tp=3|hold=60",
+   "max_drawdown_pct": 13.32,
+   "net_pnl": -462.17,
+   "profit_factor": 0.899,
+   "second_half_n": 304,
+   "second_half_r": -0.0038,
+   "strategy": "trend_pullback",
+   "tp_r": 3.0,
+   "trades": 589,
+   "win_rate": 0.472
+  },
+  {
+   "expectancy_r": -0.0272,
+   "expectancy_r_ci": [
+    -0.10419133574007221,
+    0.0575187725631769
+   ],
+   "first_half_n": 268,
+   "first_half_r": -0.05,
+   "hold_min": 120,
+   "key": "trend_pullback|tp=3|hold=120",
+   "max_drawdown_pct": 13.43,
+   "net_pnl": -396.19,
+   "profit_factor": 0.931,
+   "second_half_n": 286,
+   "second_half_r": -0.0059,
+   "strategy": "trend_pullback",
+   "tp_r": 3.0,
+   "trades": 554,
+   "win_rate": 0.4224
+  },
+  {
+   "expectancy_r": -0.0611,
+   "expectancy_r_ci": [
+    -0.16612237354085602,
+    0.04764299610894941
+   ],
+   "first_half_n": 251,
+   "first_half_r": -0.1249,
+   "hold_min": 240,
+   "key": "trend_pullback|tp=3|hold=240",
+   "max_drawdown_pct": 19.44,
+   "net_pnl": -768.77,
+   "profit_factor": 0.884,
+   "second_half_n": 263,
+   "second_half_r": -0.0003,
+   "strategy": "trend_pullback",
+   "tp_r": 3.0,
+   "trades": 514,
+   "win_rate": 0.3677
+  },
+  {
+   "expectancy_r": -0.0329,
+   "expectancy_r_ci": [
+    -0.1340480582524272,
+    0.06481650485436893
+   ],
+   "first_half_n": 112,
+   "first_half_r": -0.0973,
+   "hold_min": 60,
+   "key": "range_breakout|tp=1|hold=60",
+   "max_drawdown_pct": 7.3,
+   "net_pnl": -173.58,
+   "profit_factor": 0.904,
+   "second_half_n": 94,
+   "second_half_r": 0.0439,
+   "strategy": "range_breakout",
+   "tp_r": 1.0,
+   "trades": 206,
+   "win_rate": 0.4806
+  },
+  {
+   "expectancy_r": -0.0205,
+   "expectancy_r_ci": [
+    -0.12992961165048544,
+    0.09537621359223301
+   ],
+   "first_half_n": 112,
+   "first_half_r": -0.0733,
+   "hold_min": 120,
+   "key": "range_breakout|tp=1|hold=120",
+   "max_drawdown_pct": 6.61,
+   "net_pnl": -113.67,
+   "profit_factor": 0.945,
+   "second_half_n": 94,
+   "second_half_r": 0.0424,
+   "strategy": "range_breakout",
+   "tp_r": 1.0,
+   "trades": 206,
+   "win_rate": 0.5146
+  },
+  {
+   "expectancy_r": -0.0253,
+   "expectancy_r_ci": [
+    -0.14351601941747572,
+    0.09794805825242718
+   ],
+   "first_half_n": 112,
+   "first_half_r": -0.0548,
+   "hold_min": 240,
+   "key": "range_breakout|tp=1|hold=240",
+   "max_drawdown_pct": 6.55,
+   "net_pnl": -139.41,
+   "profit_factor": 0.943,
+   "second_half_n": 94,
+   "second_half_r": 0.0099,
+   "strategy": "range_breakout",
+   "tp_r": 1.0,
+   "trades": 206,
+   "win_rate": 0.5194
+  },
+  {
+   "expectancy_r": 0.005,
+   "expectancy_r_ci": [
+    -0.10464757281553398,
+    0.1172014563106796
+   ],
+   "first_half_n": 112,
+   "first_half_r": -0.0923,
+   "hold_min": 60,
+   "key": "range_breakout|tp=1.5|hold=60",
+   "max_drawdown_pct": 7.9,
+   "net_pnl": 16.23,
+   "profit_factor": 1.009,
+   "second_half_n": 94,
+   "second_half_r": 0.1209,
+   "strategy": "range_breakout",
+   "tp_r": 1.5,
+   "trades": 206,
+   "win_rate": 0.466
+  },
+  {
+   "expectancy_r": -0.0218,
+   "expectancy_r_ci": [
+    -0.14823203883495145,
+    0.10751893203883496
+   ],
+   "first_half_n": 112,
+   "first_half_r": -0.0646,
+   "hold_min": 120,
+   "key": "range_breakout|tp=1.5|hold=120",
+   "max_drawdown_pct": 7.49,
+   "net_pnl": -123.26,
+   "profit_factor": 0.947,
+   "second_half_n": 94,
+   "second_half_r": 0.0291,
+   "strategy": "range_breakout",
+   "tp_r": 1.5,
+   "trades": 206,
+   "win_rate": 0.4369
+  },
+  {
+   "expectancy_r": -0.0439,
+   "expectancy_r_ci": [
+    -0.18802427184466017,
+    0.1173509708737864
+   ],
+   "first_half_n": 112,
+   "first_half_r": -0.0385,
+   "hold_min": 240,
+   "key": "range_breakout|tp=1.5|hold=240",
+   "max_drawdown_pct": 9.91,
+   "net_pnl": -236.45,
+   "profit_factor": 0.917,
+   "second_half_n": 94,
+   "second_half_r": -0.0504,
+   "strategy": "range_breakout",
+   "tp_r": 1.5,
+   "trades": 206,
+   "win_rate": 0.4126
+  },
+  {
+   "expectancy_r": -0.0139,
+   "expectancy_r_ci": [
+    -0.1240742718446602,
+    0.10428495145631068
+   ],
+   "first_half_n": 112,
+   "first_half_r": -0.1068,
+   "hold_min": 60,
+   "key": "range_breakout|tp=2|hold=60",
+   "max_drawdown_pct": 8.15,
+   "net_pnl": -80.49,
+   "profit_factor": 0.957,
+   "second_half_n": 94,
+   "second_half_r": 0.0968,
+   "strategy": "range_breakout",
+   "tp_r": 2.0,
+   "trades": 206,
+   "win_rate": 0.4563
+  },
+  {
+   "expectancy_r": -0.0455,
+   "expectancy_r_ci": [
+    -0.1823033980582524,
+    0.09860970873786407
+   ],
+   "first_half_n": 112,
+   "first_half_r": -0.0928,
+   "hold_min": 120,
+   "key": "range_breakout|tp=2|hold=120",
+   "max_drawdown_pct": 8.57,
+   "net_pnl": -242.14,
+   "profit_factor": 0.899,
+   "second_half_n": 94,
+   "second_half_r": 0.0108,
+   "strategy": "range_breakout",
+   "tp_r": 2.0,
+   "trades": 206,
+   "win_rate": 0.4078
+  },
+  {
+   "expectancy_r": -0.0899,
+   "expectancy_r_ci": [
+    -0.24908252427184466,
+    0.07786893203883494
+   ],
+   "first_half_n": 112,
+   "first_half_r": -0.0867,
+   "hold_min": 240,
+   "key": "range_breakout|tp=2|hold=240",
+   "max_drawdown_pct": 12.02,
+   "net_pnl": -459.24,
+   "profit_factor": 0.846,
+   "second_half_n": 94,
+   "second_half_r": -0.0937,
+   "strategy": "range_breakout",
+   "tp_r": 2.0,
+   "trades": 206,
+   "win_rate": 0.3641
+  },
+  {
+   "expectancy_r": -0.0307,
+   "expectancy_r_ci": [
+    -0.1451626213592233,
+    0.08879320388349514
+   ],
+   "first_half_n": 112,
+   "first_half_r": -0.1096,
+   "hold_min": 60,
+   "key": "range_breakout|tp=3|hold=60",
+   "max_drawdown_pct": 8.25,
+   "net_pnl": -165.33,
+   "profit_factor": 0.913,
+   "second_half_n": 94,
+   "second_half_r": 0.0634,
+   "strategy": "range_breakout",
+   "tp_r": 3.0,
+   "trades": 206,
+   "win_rate": 0.4466
+  },
+  {
+   "expectancy_r": -0.0559,
+   "expectancy_r_ci": [
+    -0.20161941747572815,
+    0.08571165048543689
+   ],
+   "first_half_n": 112,
+   "first_half_r": -0.0679,
+   "hold_min": 120,
+   "key": "range_breakout|tp=3|hold=120",
+   "max_drawdown_pct": 11.62,
+   "net_pnl": -294.24,
+   "profit_factor": 0.88,
+   "second_half_n": 94,
+   "second_half_r": -0.0417,
+   "strategy": "range_breakout",
+   "tp_r": 3.0,
+   "trades": 206,
+   "win_rate": 0.3981
+  },
+  {
+   "expectancy_r": -0.1501,
+   "expectancy_r_ci": [
+    -0.3127155339805825,
+    0.026633980582524263
+   ],
+   "first_half_n": 112,
+   "first_half_r": -0.0973,
+   "hold_min": 240,
+   "key": "range_breakout|tp=3|hold=240",
+   "max_drawdown_pct": 18.8,
+   "net_pnl": -734.1,
+   "profit_factor": 0.759,
+   "second_half_n": 94,
+   "second_half_r": -0.213,
+   "strategy": "range_breakout",
+   "tp_r": 3.0,
+   "trades": 206,
+   "win_rate": 0.3301
+  },
+  {
+   "expectancy_r": -0.0796,
+   "expectancy_r_ci": [
+    -0.1784030888030888,
+    0.012491119691119693
+   ],
+   "first_half_n": 126,
+   "first_half_r": -0.132,
+   "hold_min": 60,
+   "key": "mean_reversion|tp=1|hold=60",
+   "max_drawdown_pct": 13.9,
+   "net_pnl": -499.1,
+   "profit_factor": 0.799,
+   "second_half_n": 133,
+   "second_half_r": -0.0299,
+   "strategy": "mean_reversion",
+   "tp_r": 1.0,
+   "trades": 259,
+   "win_rate": 0.4865
+  },
+  {
+   "expectancy_r": -0.0879,
+   "expectancy_r_ci": [
+    -0.18886381322957196,
+    0.021258365758754866
+   ],
+   "first_half_n": 126,
+   "first_half_r": -0.1702,
+   "hold_min": 120,
+   "key": "mean_reversion|tp=1|hold=120",
+   "max_drawdown_pct": 16.09,
+   "net_pnl": -545.15,
+   "profit_factor": 0.8,
+   "second_half_n": 131,
+   "second_half_r": -0.0088,
+   "strategy": "mean_reversion",
+   "tp_r": 1.0,
+   "trades": 257,
+   "win_rate": 0.4669
+  },
+  {
+   "expectancy_r": -0.0706,
+   "expectancy_r_ci": [
+    -0.17829727626459144,
+    0.04035719844357977
+   ],
+   "first_half_n": 126,
+   "first_half_r": -0.1652,
+   "hold_min": 240,
+   "key": "mean_reversion|tp=1|hold=240",
+   "max_drawdown_pct": 16.17,
+   "net_pnl": -446.67,
+   "profit_factor": 0.849,
+   "second_half_n": 131,
+   "second_half_r": 0.0204,
+   "strategy": "mean_reversion",
+   "tp_r": 1.0,
+   "trades": 257,
+   "win_rate": 0.4864
+  },
+  {
+   "expectancy_r": -0.1012,
+   "expectancy_r_ci": [
+    -0.20585408560311283,
+    -0.00025447470817120584
+   ],
+   "first_half_n": 125,
+   "first_half_r": -0.1266,
+   "hold_min": 60,
+   "key": "mean_reversion|tp=1.5|hold=60",
+   "max_drawdown_pct": 13.56,
+   "net_pnl": -620.11,
+   "profit_factor": 0.76,
+   "second_half_n": 132,
+   "second_half_r": -0.0771,
+   "strategy": "mean_reversion",
+   "tp_r": 1.5,
+   "trades": 257,
+   "win_rate": 0.4553
+  },
+  {
+   "expectancy_r": -0.1106,
+   "expectancy_r_ci": [
+    -0.22800629921259843,
+    0.00782204724409449
+   ],
+   "first_half_n": 124,
+   "first_half_r": -0.1692,
+   "hold_min": 120,
+   "key": "mean_reversion|tp=1.5|hold=120",
+   "max_drawdown_pct": 13.98,
+   "net_pnl": -668.67,
+   "profit_factor": 0.777,
+   "second_half_n": 130,
+   "second_half_r": -0.0546,
+   "strategy": "mean_reversion",
+   "tp_r": 1.5,
+   "trades": 254,
+   "win_rate": 0.4055
+  },
+  {
+   "expectancy_r": -0.0834,
+   "expectancy_r_ci": [
+    -0.22098031496062992,
+    0.054521259842519675
+   ],
+   "first_half_n": 124,
+   "first_half_r": -0.1497,
+   "hold_min": 240,
+   "key": "mean_reversion|tp=1.5|hold=240",
+   "max_drawdown_pct": 13.42,
+   "net_pnl": -519.87,
+   "profit_factor": 0.847,
+   "second_half_n": 130,
+   "second_half_r": -0.0202,
+   "strategy": "mean_reversion",
+   "tp_r": 1.5,
+   "trades": 254,
+   "win_rate": 0.4055
+  },
+  {
+   "expectancy_r": -0.0842,
+   "expectancy_r_ci": [
+    -0.1946295719844358,
+    0.028730350194552525
+   ],
+   "first_half_n": 125,
+   "first_half_r": -0.0866,
+   "hold_min": 60,
+   "key": "mean_reversion|tp=2|hold=60",
+   "max_drawdown_pct": 12.69,
+   "net_pnl": -525.02,
+   "profit_factor": 0.801,
+   "second_half_n": 132,
+   "second_half_r": -0.082,
+   "strategy": "mean_reversion",
+   "tp_r": 2.0,
+   "trades": 257,
+   "win_rate": 0.4514
+  },
+  {
+   "expectancy_r": -0.0974,
+   "expectancy_r_ci": [
+    -0.22229566929133857,
+    0.029482677165354333
+   ],
+   "first_half_n": 124,
+   "first_half_r": -0.1322,
+   "hold_min": 120,
+   "key": "mean_reversion|tp=2|hold=120",
+   "max_drawdown_pct": 13.54,
+   "net_pnl": -597.23,
+   "profit_factor": 0.805,
+   "second_half_n": 130,
+   "second_half_r": -0.0641,
+   "strategy": "mean_reversion",
+   "tp_r": 2.0,
+   "trades": 254,
+   "win_rate": 0.3976
+  },
+  {
+   "expectancy_r": -0.0975,
+   "expectancy_r_ci": [
+    -0.2383263779527559,
+    0.05517125984251968
+   ],
+   "first_half_n": 124,
+   "first_half_r": -0.1641,
+   "hold_min": 240,
+   "key": "mean_reversion|tp=2|hold=240",
+   "max_drawdown_pct": 15.88,
+   "net_pnl": -602.07,
+   "profit_factor": 0.827,
+   "second_half_n": 130,
+   "second_half_r": -0.034,
+   "strategy": "mean_reversion",
+   "tp_r": 2.0,
+   "trades": 254,
+   "win_rate": 0.378
+  },
+  {
+   "expectancy_r": -0.0671,
+   "expectancy_r_ci": [
+    -0.18250544747081712,
+    0.055465369649805446
+   ],
+   "first_half_n": 125,
+   "first_half_r": -0.0626,
+   "hold_min": 60,
+   "key": "mean_reversion|tp=3|hold=60",
+   "max_drawdown_pct": 11.05,
+   "net_pnl": -427.26,
+   "profit_factor": 0.84,
+   "second_half_n": 132,
+   "second_half_r": -0.0715,
+   "strategy": "mean_reversion",
+   "tp_r": 3.0,
+   "trades": 257,
+   "win_rate": 0.4514
+  },
+  {
+   "expectancy_r": -0.0889,
+   "expectancy_r_ci": [
+    -0.2237047244094488,
+    0.05313661417322835
+   ],
+   "first_half_n": 124,
+   "first_half_r": -0.1082,
+   "hold_min": 120,
+   "key": "mean_reversion|tp=3|hold=120",
+   "max_drawdown_pct": 13.26,
+   "net_pnl": -551.79,
+   "profit_factor": 0.822,
+   "second_half_n": 130,
+   "second_half_r": -0.0705,
+   "strategy": "mean_reversion",
+   "tp_r": 3.0,
+   "trades": 254,
+   "win_rate": 0.3898
+  },
+  {
+   "expectancy_r": -0.079,
+   "expectancy_r_ci": [
+    -0.22831771653543306,
+    0.08584763779527559
+   ],
+   "first_half_n": 124,
+   "first_half_r": -0.0872,
+   "hold_min": 240,
+   "key": "mean_reversion|tp=3|hold=240",
+   "max_drawdown_pct": 12.64,
+   "net_pnl": -501.28,
+   "profit_factor": 0.863,
+   "second_half_n": 130,
+   "second_half_r": -0.0712,
+   "strategy": "mean_reversion",
+   "tp_r": 3.0,
+   "trades": 254,
+   "win_rate": 0.3661
+  },
+  {
+   "expectancy_r": -0.1692,
+   "expectancy_r_ci": [
+    -0.34017261904761903,
+    0.0037011904761904794
+   ],
+   "first_half_n": 16,
+   "first_half_r": -0.1708,
+   "hold_min": 60,
+   "key": "current_signal|tp=1|hold=60",
+   "max_drawdown_pct": 7.97,
+   "net_pnl": -346.03,
+   "profit_factor": 0.612,
+   "second_half_n": 68,
+   "second_half_r": -0.1688,
+   "strategy": "current_signal",
+   "tp_r": 1.0,
+   "trades": 84,
+   "win_rate": 0.4048
+  },
+  {
+   "expectancy_r": -0.1138,
+   "expectancy_r_ci": [
+    -0.31089,
+    0.07207625000000001
+   ],
+   "first_half_n": 15,
+   "first_half_r": -0.1881,
+   "hold_min": 120,
+   "key": "current_signal|tp=1|hold=120",
+   "max_drawdown_pct": 6.0,
+   "net_pnl": -226.12,
+   "profit_factor": 0.754,
+   "second_half_n": 65,
+   "second_half_r": -0.0967,
+   "strategy": "current_signal",
+   "tp_r": 1.0,
+   "trades": 80,
+   "win_rate": 0.4625
+  },
+  {
+   "expectancy_r": -0.0881,
+   "expectancy_r_ci": [
+    -0.29017624999999997,
+    0.11508125
+   ],
+   "first_half_n": 15,
+   "first_half_r": -0.1161,
+   "hold_min": 240,
+   "key": "current_signal|tp=1|hold=240",
+   "max_drawdown_pct": 5.13,
+   "net_pnl": -177.43,
+   "profit_factor": 0.821,
+   "second_half_n": 65,
+   "second_half_r": -0.0817,
+   "strategy": "current_signal",
+   "tp_r": 1.0,
+   "trades": 80,
+   "win_rate": 0.4875
+  },
+  {
+   "expectancy_r": -0.1212,
+   "expectancy_r_ci": [
+    -0.30544939759036144,
+    0.06645903614457832
+   ],
+   "first_half_n": 16,
+   "first_half_r": -0.1086,
+   "hold_min": 60,
+   "key": "current_signal|tp=1.5|hold=60",
+   "max_drawdown_pct": 7.55,
+   "net_pnl": -249.16,
+   "profit_factor": 0.722,
+   "second_half_n": 67,
+   "second_half_r": -0.1242,
+   "strategy": "current_signal",
+   "tp_r": 1.5,
+   "trades": 83,
+   "win_rate": 0.4096
+  },
+  {
+   "expectancy_r": -0.1206,
+   "expectancy_r_ci": [
+    -0.3418746835443038,
+    0.09126075949367089
+   ],
+   "first_half_n": 15,
+   "first_half_r": -0.2241,
+   "hold_min": 120,
+   "key": "current_signal|tp=1.5|hold=120",
+   "max_drawdown_pct": 7.73,
+   "net_pnl": -237.42,
+   "profit_factor": 0.762,
+   "second_half_n": 64,
+   "second_half_r": -0.0964,
+   "strategy": "current_signal",
+   "tp_r": 1.5,
+   "trades": 79,
+   "win_rate": 0.4051
+  },
+  {
+   "expectancy_r": -0.0853,
+   "expectancy_r_ci": [
+    -0.3248240506329114,
+    0.14015189873417722
+   ],
+   "first_half_n": 15,
+   "first_half_r": -0.1531,
+   "hold_min": 240,
+   "key": "current_signal|tp=1.5|hold=240",
+   "max_drawdown_pct": 6.04,
+   "net_pnl": -171.69,
+   "profit_factor": 0.848,
+   "second_half_n": 64,
+   "second_half_r": -0.0694,
+   "strategy": "current_signal",
+   "tp_r": 1.5,
+   "trades": 79,
+   "win_rate": 0.3924
+  },
+  {
+   "expectancy_r": -0.1061,
+   "expectancy_r_ci": [
+    -0.3018963414634146,
+    0.08726829268292682
+   ],
+   "first_half_n": 16,
+   "first_half_r": -0.0508,
+   "hold_min": 60,
+   "key": "current_signal|tp=2|hold=60",
+   "max_drawdown_pct": 8.14,
+   "net_pnl": -217.22,
+   "profit_factor": 0.757,
+   "second_half_n": 66,
+   "second_half_r": -0.1195,
+   "strategy": "current_signal",
+   "tp_r": 2.0,
+   "trades": 82,
+   "win_rate": 0.4024
+  },
+  {
+   "expectancy_r": -0.1462,
+   "expectancy_r_ci": [
+    -0.3762194805194805,
+    0.08145454545454547
+   ],
+   "first_half_n": 15,
+   "first_half_r": -0.1624,
+   "hold_min": 120,
+   "key": "current_signal|tp=2|hold=120",
+   "max_drawdown_pct": 9.06,
+   "net_pnl": -278.51,
+   "profit_factor": 0.718,
+   "second_half_n": 62,
+   "second_half_r": -0.1423,
+   "strategy": "current_signal",
+   "tp_r": 2.0,
+   "trades": 77,
+   "win_rate": 0.3896
+  },
+  {
+   "expectancy_r": -0.1799,
+   "expectancy_r_ci": [
+    -0.4259246753246753,
+    0.08497532467532468
+   ],
+   "first_half_n": 15,
+   "first_half_r": -0.3272,
+   "hold_min": 240,
+   "key": "current_signal|tp=2|hold=240",
+   "max_drawdown_pct": 8.58,
+   "net_pnl": -340.82,
+   "profit_factor": 0.706,
+   "second_half_n": 62,
+   "second_half_r": -0.1443,
+   "strategy": "current_signal",
+   "tp_r": 2.0,
+   "trades": 77,
+   "win_rate": 0.3377
+  },
+  {
+   "expectancy_r": -0.09,
+   "expectancy_r_ci": [
+    -0.3037975609756098,
+    0.12810731707317072
+   ],
+   "first_half_n": 16,
+   "first_half_r": -0.1532,
+   "hold_min": 60,
+   "key": "current_signal|tp=3|hold=60",
+   "max_drawdown_pct": 7.81,
+   "net_pnl": -186.18,
+   "profit_factor": 0.791,
+   "second_half_n": 66,
+   "second_half_r": -0.0747,
+   "strategy": "current_signal",
+   "tp_r": 3.0,
+   "trades": 82,
+   "win_rate": 0.4024
+  },
+  {
+   "expectancy_r": -0.1549,
+   "expectancy_r_ci": [
+    -0.4045038961038961,
+    0.09201688311688314
+   ],
+   "first_half_n": 15,
+   "first_half_r": -0.2904,
+   "hold_min": 120,
+   "key": "current_signal|tp=3|hold=120",
+   "max_drawdown_pct": 9.48,
+   "net_pnl": -294.82,
+   "profit_factor": 0.707,
+   "second_half_n": 62,
+   "second_half_r": -0.1221,
+   "strategy": "current_signal",
+   "tp_r": 3.0,
+   "trades": 77,
+   "win_rate": 0.3766
+  },
+  {
+   "expectancy_r": -0.1984,
+   "expectancy_r_ci": [
+    -0.4660194805194805,
+    0.07373896103896105
+   ],
+   "first_half_n": 15,
+   "first_half_r": -0.4515,
+   "hold_min": 240,
+   "key": "current_signal|tp=3|hold=240",
+   "max_drawdown_pct": 9.74,
+   "net_pnl": -374.4,
+   "profit_factor": 0.681,
+   "second_half_n": 62,
+   "second_half_r": -0.1371,
+   "strategy": "current_signal",
+   "tp_r": 3.0,
+   "trades": 77,
+   "win_rate": 0.3247
+  },
+  {
+   "expectancy_r": -0.1455,
+   "expectancy_r_ci": [
+    -0.3395060975609756,
+    0.056352439024390244
+   ],
+   "first_half_n": 16,
+   "first_half_r": -0.1532,
+   "hold_min": 60,
+   "key": "current_signal|tp=native|hold=60",
+   "max_drawdown_pct": 8.2,
+   "net_pnl": -293.63,
+   "profit_factor": 0.675,
+   "second_half_n": 66,
+   "second_half_r": -0.1436,
+   "strategy": "current_signal",
+   "tp_r": "native",
+   "trades": 82,
+   "win_rate": 0.3902
+  },
+  {
+   "expectancy_r": -0.1841,
+   "expectancy_r_ci": [
+    -0.41266493506493507,
+    0.06869870129870131
+   ],
+   "first_half_n": 15,
+   "first_half_r": -0.2809,
+   "hold_min": 120,
+   "key": "current_signal|tp=native|hold=120",
+   "max_drawdown_pct": 10.45,
+   "net_pnl": -347.29,
+   "profit_factor": 0.662,
+   "second_half_n": 62,
+   "second_half_r": -0.1606,
+   "strategy": "current_signal",
+   "tp_r": "native",
+   "trades": 77,
+   "win_rate": 0.3636
+  },
+  {
+   "expectancy_r": -0.2421,
+   "expectancy_r_ci": [
+    -0.5010506493506494,
+    0.03767012987012986
+   ],
+   "first_half_n": 15,
+   "first_half_r": -0.4419,
+   "hold_min": 240,
+   "key": "current_signal|tp=native|hold=240",
+   "max_drawdown_pct": 11.01,
+   "net_pnl": -451.4,
+   "profit_factor": 0.622,
+   "second_half_n": 62,
+   "second_half_r": -0.1937,
+   "strategy": "current_signal",
+   "tp_r": "native",
+   "trades": 77,
+   "win_rate": 0.3117
+  }
+ ],
+ "settings": "126d239b114d",
+ "signal_included": true
+}
