@@ -1,0 +1,325 @@
+{
+ "newer_block": [
+  "2026-05-01 00:00",
+  "2026-12-08 00:00"
+ ],
+ "risk_pct": 0.7,
+ "rows": [
+  {
+   "strategy": "trend_pullback",
+   "setting": "trend_pullback|tp=1|hold=240",
+   "basis": "FAILED the older rule, best older expectancy used",
+   "older": {
+    "trades": 539,
+    "expectancy_r": -0.0187,
+    "net_pnl": -271.61
+   },
+   "newer": {
+    "trades": 224,
+    "wins": 106,
+    "losses": 118,
+    "flat": 0,
+    "win_rate": 0.4732,
+    "win_rate_ci": [
+     0.4088329305148072,
+     0.5384989000200907
+    ],
+    "net_pnl": -777.74,
+    "avg_win": 26.46,
+    "avg_loss": -30.36,
+    "profit_factor": 0.783,
+    "expectancy_usd": -3.47,
+    "expectancy_r": -0.1048,
+    "expectancy_r_ci": [
+     -0.22570535714285714,
+     0.014640178571428571
+    ],
+    "avg_hold_min": 96.9,
+    "final_balance": 4222.26,
+    "max_drawdown_usd": 913.21,
+    "max_drawdown_pct": 18.14,
+    "longest_losing_streak": 8
+   },
+   "verdict": [
+    "INCONCLUSIVE",
+    "the 95% interval of the expectancy is -0.23 to +0.01 R, which includes zero"
+   ]
+  },
+  {
+   "strategy": "range_breakout",
+   "setting": "range_breakout|tp=1.5|hold=60",
+   "basis": "FAILED the older rule, best older expectancy used",
+   "older": {
+    "trades": 206,
+    "expectancy_r": 0.005,
+    "net_pnl": 16.23
+   },
+   "newer": {
+    "trades": 80,
+    "wins": 41,
+    "losses": 39,
+    "flat": 0,
+    "win_rate": 0.5125,
+    "win_rate_ci": [
+     0.4049314460370689,
+     0.6189230605563166
+    ],
+    "net_pnl": 341.14,
+    "avg_win": 27.34,
+    "avg_loss": -19.99,
+    "profit_factor": 1.437,
+    "expectancy_usd": 4.26,
+    "expectancy_r": 0.1201,
+    "expectancy_r_ci": [
+     -0.04958125,
+     0.29626375
+    ],
+    "avg_hold_min": 51.6,
+    "final_balance": 5341.14,
+    "max_drawdown_usd": 274.64,
+    "max_drawdown_pct": 5.38,
+    "longest_losing_streak": 8
+   },
+   "verdict": [
+    "NOT ENOUGH TRADES",
+    "80 trades, and 100 are needed before a result means anything. The numbers below describe this sample only"
+   ]
+  },
+  {
+   "strategy": "mean_reversion",
+   "setting": "mean_reversion|tp=3|hold=60",
+   "basis": "FAILED the older rule, best older expectancy used",
+   "older": {
+    "trades": 257,
+    "expectancy_r": -0.0671,
+    "net_pnl": -427.26
+   },
+   "newer": {
+    "trades": 86,
+    "wins": 44,
+    "losses": 42,
+    "flat": 0,
+    "win_rate": 0.5116,
+    "win_rate_ci": [
+     0.4077653726724701,
+     0.614496029617783
+    ],
+    "net_pnl": 49.15,
+    "avg_win": 24.55,
+    "avg_loss": -24.54,
+    "profit_factor": 1.048,
+    "expectancy_usd": 0.57,
+    "expectancy_r": 0.0187,
+    "expectancy_r_ci": [
+     -0.15595813953488372,
+     0.20818837209302324
+    ],
+    "avg_hold_min": 51.2,
+    "final_balance": 5049.15,
+    "max_drawdown_usd": 260.14,
+    "max_drawdown_pct": 4.9,
+    "longest_losing_streak": 6
+   },
+   "verdict": [
+    "NOT ENOUGH TRADES",
+    "86 trades, and 100 are needed before a result means anything. The numbers below describe this sample only"
+   ]
+  },
+  {
+   "strategy": "donchian_breakout",
+   "setting": "donchian_breakout|tp=1|hold=120",
+   "basis": "FAILED the older rule, best older expectancy used",
+   "older": {
+    "trades": 316,
+    "expectancy_r": -0.1297,
+    "net_pnl": -938.44
+   },
+   "newer": {
+    "trades": 112,
+    "wins": 57,
+    "losses": 55,
+    "flat": 0,
+    "win_rate": 0.5089,
+    "win_rate_ci": [
+     0.4175936103660135,
+     0.5996713445379241
+    ],
+    "net_pnl": -219.69,
+    "avg_win": 26.08,
+    "avg_loss": -31.03,
+    "profit_factor": 0.871,
+    "expectancy_usd": -1.96,
+    "expectancy_r": -0.0546,
+    "expectancy_r_ci": [
+     -0.22010625,
+     0.10583214285714286
+    ],
+    "avg_hold_min": 63.4,
+    "final_balance": 4780.31,
+    "max_drawdown_usd": 342.32,
+    "max_drawdown_pct": 6.85,
+    "longest_losing_streak": 8
+   },
+   "verdict": [
+    "INCONCLUSIVE",
+    "the 95% interval of the expectancy is -0.22 to +0.11 R, which includes zero"
+   ]
+  },
+  {
+   "strategy": "prev_day_breakout",
+   "setting": "prev_day_breakout|tp=2|hold=240",
+   "basis": "passed the older block rule",
+   "older": {
+    "trades": 232,
+    "expectancy_r": 0.1074,
+    "net_pnl": 639.64
+   },
+   "newer": {
+    "trades": 90,
+    "wins": 41,
+    "losses": 49,
+    "flat": 0,
+    "win_rate": 0.4556,
+    "win_rate_ci": [
+     0.3565944565658975,
+     0.5581555050715851
+    ],
+    "net_pnl": 45.72,
+    "avg_win": 41.32,
+    "avg_loss": -33.64,
+    "profit_factor": 1.028,
+    "expectancy_usd": 0.51,
+    "expectancy_r": 0.0191,
+    "expectancy_r_ci": [
+     -0.21544555555555556,
+     0.26321
+    ],
+    "avg_hold_min": 142.2,
+    "final_balance": 5045.72,
+    "max_drawdown_usd": 293.93,
+    "max_drawdown_pct": 5.53,
+    "longest_losing_streak": 4
+   },
+   "verdict": [
+    "NOT ENOUGH TRADES",
+    "90 trades, and 100 are needed before a result means anything. The numbers below describe this sample only"
+   ]
+  },
+  {
+   "strategy": "range_fade",
+   "setting": "range_fade|tp=1.5|hold=240",
+   "basis": "FAILED the older rule, best older expectancy used",
+   "older": {
+    "trades": 210,
+    "expectancy_r": -0.0374,
+    "net_pnl": -207.2
+   },
+   "newer": {
+    "trades": 82,
+    "wins": 32,
+    "losses": 50,
+    "flat": 0,
+    "win_rate": 0.3902,
+    "win_rate_ci": [
+     0.2918451685297083,
+     0.4984662888522603
+    ],
+    "net_pnl": -305.87,
+    "avg_win": 37.93,
+    "avg_loss": -30.39,
+    "profit_factor": 0.799,
+    "expectancy_usd": -3.73,
+    "expectancy_r": -0.1061,
+    "expectancy_r_ci": [
+     -0.3289670731707317,
+     0.12713048780487807
+    ],
+    "avg_hold_min": 130.3,
+    "final_balance": 4694.13,
+    "max_drawdown_usd": 396.46,
+    "max_drawdown_pct": 7.83,
+    "longest_losing_streak": 4
+   },
+   "verdict": [
+    "NOT ENOUGH TRADES",
+    "82 trades, and 100 are needed before a result means anything. The numbers below describe this sample only"
+   ]
+  },
+  {
+   "strategy": "current_signal",
+   "setting": "current_signal|tp=1.5|hold=240",
+   "basis": "FAILED the older rule, best older expectancy used",
+   "older": {
+    "trades": 79,
+    "expectancy_r": -0.0853,
+    "net_pnl": -171.69
+   },
+   "newer": {
+    "trades": 70,
+    "wins": 36,
+    "losses": 34,
+    "flat": 0,
+    "win_rate": 0.5143,
+    "win_rate_ci": [
+     0.39954182740260175,
+     0.6275431761726187
+    ],
+    "net_pnl": 385.86,
+    "avg_win": 43.62,
+    "avg_loss": -34.84,
+    "profit_factor": 1.326,
+    "expectancy_usd": 5.51,
+    "expectancy_r": 0.1563,
+    "expectancy_r_ci": [
+     -0.1069342857142857,
+     0.42072857142857145
+    ],
+    "avg_hold_min": 83.2,
+    "final_balance": 5385.86,
+    "max_drawdown_usd": 309.83,
+    "max_drawdown_pct": 5.95,
+    "longest_losing_streak": 6
+   },
+   "verdict": [
+    "NOT ENOUGH TRADES",
+    "70 trades, and 100 are needed before a result means anything. The numbers below describe this sample only"
+   ]
+  },
+  {
+   "strategy": "range_breakout (paper setting)",
+   "setting": "range_breakout|tp=0.5|hold=60",
+   "basis": "your 0.5 R choice, not chosen by research",
+   "older": null,
+   "newer": {
+    "trades": 80,
+    "wins": 51,
+    "losses": 29,
+    "flat": 0,
+    "win_rate": 0.6375,
+    "win_rate_ci": [
+     0.5281059097698362,
+     0.7342936627574055
+    ],
+    "net_pnl": 101.31,
+    "avg_win": 15.15,
+    "avg_loss": -23.15,
+    "profit_factor": 1.151,
+    "expectancy_usd": 1.27,
+    "expectancy_r": 0.037,
+    "expectancy_r_ci": [
+     -0.09287,
+     0.16025
+    ],
+    "avg_hold_min": 33.5,
+    "final_balance": 5101.31,
+    "max_drawdown_usd": 293.03,
+    "max_drawdown_pct": 5.79,
+    "longest_losing_streak": 4
+   },
+   "verdict": [
+    "NOT ENOUGH TRADES",
+    "80 trades, and 100 are needed before a result means anything. The numbers below describe this sample only"
+   ]
+  }
+ ]
+}
