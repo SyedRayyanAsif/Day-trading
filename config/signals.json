@@ -1,0 +1,54 @@
+{
+  "_note": "Phase 7 signal engine settings. Every number is a working hypothesis (status assumed) unless it says otherwise, chosen before looking at any result and not tuned on history. The backtest phase measures them and may discard them. Nothing here can approve a trade: a proposal is never sized or risk checked by this engine.",
+
+  "bias_tfs":   {"value": ["H4", "H1"], "status": "assumed", "evidence": "plan section 3.2: a trade must agree with the BOS/CHOCH trend of every timeframe listed here, otherwise NO TRADE. Use [\"H1\"] only as a deliberate loosening"},
+  "context_tf": {"value": "D1", "status": "assumed", "evidence": "daily structure only adds or removes a little score, it never decides the side"},
+  "setup_tf":   {"value": "M15", "status": "stated", "evidence": "the user usually trades 1m, 15m and 1 hour, so zones come from M15"},
+  "trigger_tf": {"value": "M1", "status": "stated", "evidence": "same statement. M1 bars from Twelve Data are not continuous, so entries are approximate (docs/DATA_TWELVEDATA.md)"},
+  "bars_m1":    {"value": 600, "status": "assumed", "evidence": "ten hours of M1 bars are enough for the retest and the break and keep the M1 structure labels reproducible"},
+  "bars_htf":   {"value": 1500, "status": "assumed", "evidence": "same window the analyze command uses"},
+
+  "max_data_age_s": {"value": 240, "status": "assumed", "evidence": "a closed bar may be at most one bar period plus this many seconds old, otherwise the feed is considered stale"},
+
+  "rollover_before_min": {"value": 30, "status": "assumed", "evidence": "no new trade this close to a market closure (daily break, Friday close). About 77 percent of the one minute spike bars measured in the Twelve Data history sit in the 22:00 to 23:59 UTC rollover hours"},
+  "rollover_after_min":  {"value": 60, "status": "assumed", "evidence": "no new trade in the first minutes after a reopening, where the feed is thin and then jumps"},
+
+  "max_hold_minutes":  {"value": 120, "status": "assumed", "evidence": "how long a trade may stay open, used for the news blackout check. A scheduled release inside this span blocks the proposal"},
+  "quiet_horizon_min": {"value": 240, "status": "assumed", "evidence": "the fundamentals score component rises with the time to the next scheduled release, full marks at this distance"},
+
+  "zone_max_age_bars":  {"value": 96, "status": "assumed", "evidence": "M15 bars, 24 hours. Older order blocks and gaps are not used (Phase 5 left age ranking to this phase)"},
+  "sweep_max_age_bars": {"value": 16, "status": "assumed", "evidence": "M15 bars, 4 hours"},
+  "retest_window_bars":   {"value": 30, "status": "assumed", "evidence": "M1 bars. Price must have come back to the zone within this many minutes"},
+  "trigger_max_age_bars": {"value": 3, "status": "assumed", "evidence": "M1 bars. The break back in the trade direction must be at most this many bars old, so the entry is not chased"},
+
+  "stop_buffer_atr":      {"value": 0.15, "status": "assumed", "evidence": "added beyond the structural stop, as a share of the M15 ATR, plus the spread"},
+  "min_stop_atr":         {"value": 0.5, "status": "assumed", "evidence": "a stop closer than this share of the M15 ATR is noise, not structure"},
+  "max_stop_atr":         {"value": 3.0, "status": "assumed", "evidence": "a stop further than this many M15 ATR means the zone is too wide to trade with a small, defined risk"},
+  "min_rr":     {"value": 2.0, "status": "stated", "evidence": "plan section 3.4: reward to risk of at least 1:2 to the first structural target, measured after the spread and at the worst edge of the entry zone"},
+  "rr_full":    {"value": 3.0, "status": "assumed", "evidence": "reward to risk at which the reward component of the score is full"},
+  "entry_tolerance_frac": {"value": 0.15, "status": "assumed", "evidence": "the entry zone extends this share of the stop distance either side of the feed price, to absorb the offset between this feed and the terminal"},
+  "expiry_minutes":       {"value": 5, "status": "assumed", "evidence": "a proposal built on a one minute trigger is stale after a few minutes"},
+
+  "assumed_spread":   {"value": 0.55, "status": "assumed", "evidence": "Dukascopy's median spread over 8 days. The FundedGrowX spread is unknown (config/instrument.json). Used only when no --spread is given, and the proposal says so"},
+  "max_spread":       {"value": 1.2, "status": "assumed", "evidence": "a measured spread above this blocks the proposal"},
+  "max_spread_frac":  {"value": 0.10, "status": "assumed", "evidence": "the spread may not exceed this share of the stop distance"},
+  "spread_full_frac": {"value": 0.03, "status": "assumed", "evidence": "spread as a share of the stop at which the spread score is full"},
+
+  "min_score": {"value": 60, "status": "assumed", "evidence": "below this the answer is NO TRADE. The score is a transparent checklist, not a probability, and its weights are untested"},
+  "w_structure":          {"value": 10, "status": "assumed", "evidence": "weights are hypotheses and must sum to 100"},
+  "w_htf_alignment":      {"value": 15, "status": "assumed", "evidence": ""},
+  "w_liquidity":          {"value": 10, "status": "assumed", "evidence": ""},
+  "w_zone_quality":       {"value": 15, "status": "assumed", "evidence": ""},
+  "w_momentum":           {"value": 10, "status": "assumed", "evidence": ""},
+  "w_entry_confirmation": {"value": 10, "status": "assumed", "evidence": ""},
+  "w_fundamentals":       {"value": 5, "status": "assumed", "evidence": ""},
+  "w_volatility":         {"value": 5, "status": "assumed", "evidence": ""},
+  "w_spread":             {"value": 5, "status": "assumed", "evidence": ""},
+  "w_reward_risk":        {"value": 15, "status": "assumed", "evidence": ""},
+  "rsi_buy_range":  {"value": [40, 70], "status": "assumed", "evidence": "M15 RSI inside this band earns the momentum RSI point for a buy"},
+  "rsi_sell_range": {"value": [30, 60], "status": "assumed", "evidence": "mirror of the buy band for a sell"},
+  "vol_ok":   {"value": [0.7, 1.6], "status": "assumed", "evidence": "M15 ATR as a multiple of its 100 bar median: full volatility score inside this band"},
+  "vol_zero": {"value": [0.4, 2.5], "status": "assumed", "evidence": "the volatility score falls to zero at these multiples"},
+
+  "usual_total_lots": {"value": [0.06, 0.08], "status": "stated", "evidence": "the user said on 2026-12-08 that on the $5,000 account they usually trade 0.06 or 0.08 lots in total. Used only to show what a stop would cost at that size. It is a habit, not an approved size: the risk engine in Phase 8 decides the size"}
+}

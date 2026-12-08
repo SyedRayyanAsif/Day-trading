@@ -14,5 +14,6 @@
   "leverage": {"value": 100, "status": "stated", "evidence": "Buy Challenge rules page"},
   "terminal_timeframes": {"value": ["1M", "5M", "15M", "1H", "4H", "1D"], "status": "stated", "evidence": "terminal screenshots of 2026-12-07 show exactly these six timeframe buttons"},
   "terminal_symbols": {"value": ["XAUUSD", "EURUSD", "GBPUSD", "USDJPY", "AUDUSD", "XAGUSD", "BTCUSD", "ETHUSD", "XRPUSD", "BNBUSD", "SOLUSD"], "status": "stated", "evidence": "terminal symbol search watch list, screenshot of 2026-12-07. This project only ever proposes XAUUSD"},
+  "terminal_weekend_candles": {"value": false, "status": "stated", "evidence": "the user said on 2026-12-08 that the terminal does not show candles on weekends. Twelve Data quotes through weekends (2026), so those bars are masked by the spot hours clock. Whether the terminal draws candles in the 22:00 to 23:00 UTC daily break and where its 4H and 1D candles open are still unanswered"},
   "terminal_timezone": {"value": "Europe/Istanbul", "status": "stated", "evidence": "the user said the terminal shows Turkey time (UTC+3 all year); the eight confirmed trades line up with Dukascopy ticks at UTC+3"}
 }

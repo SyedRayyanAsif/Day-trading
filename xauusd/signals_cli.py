@@ -1,0 +1,87 @@
+"""Phase 7 command: the signal engine. It proposes. Nothing here can place an order, and no option skips or loosens a
+gate: every threshold lives in config/signals.json.
+
+  python3 -m xauusd.cli signal                     # as of now, on the stored Twelve Data bars
+  python3 -m xauusd.cli signal --spread 0.62       # the spread you read in the terminal
+  python3 -m xauusd.cli signal --at 2026-12-04T14:20:00Z    # replay: what it would have said then, from stored bars
+  python3 -m xauusd.cli signal --json
+Exit code 0 only when there is a proposal."""
+from __future__ import annotations
+
+import datetime as dt
+import json
+import os
+import sys
+import time
+
+from .config import challenge_blockers, load_challenge, load_instrument
+from .data import twelvedata
+from .data.clock import MarketClock
+from .errors import ConfigError, DataError
+from .news import blackout, usd
+from .news.config import load_news_config
+from .news.store import NewsStore
+from .params import AnalysisParams
+from .signals.config import SignalConfig
+from .signals.engine import Inputs, evaluate
+from .signals.render import render, to_json_dict
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+CFG = os.path.join(ROOT, "config")
+UTC = dt.timezone.utc
+
+
+def _ts(text: str) -> int:
+    d = dt.datetime.fromisoformat(text.replace("Z", "+00:00"))
+    return int((d if d.tzinfo else d.replace(tzinfo=UTC)).timestamp())
+
+
+def cmd_signal(a, store):
+    cfg = SignalConfig.from_file(os.path.join(CFG, "signals.json"))
+    params = AnalysisParams.from_file(os.path.join(CFG, "analysis.json"))
+    ins = load_instrument(os.path.join(CFG, "instrument.json"))
+    chal = load_challenge(os.path.join(CFG, "challenge_fundedgrowx.json"))
+    news_cfg = load_news_config(os.path.join(CFG, "news.json"))
+    clock = MarketClock.from_file(os.path.join(CFG, "market_hours_dukascopy.json"))     # observed spot hours, the same clock that validated this feed
+    replay = bool(a.at)
+    now = _ts(a.at) if replay else int(time.time())
+    tfs = list(dict.fromkeys([cfg.context_tf] + list(cfg.bias_tfs) + [cfg.setup_tf, cfg.trigger_tf]))
+    by_tf = {}
+    for tf in tfs:
+        n = cfg.bars_m1 if tf == cfg.trigger_tf else cfg.bars_htf
+        by_tf[tf] = store.get(a.symbol, a.source, tf, as_of=now)[-n:]
+        if not by_tf[tf]:
+            raise DataError("no %s bars of %s/%s stored. Run: fetch-twelvedata --days 3 --base M1 --build M5,M15,H1,H4,D1" % (tf, a.symbol, a.source))
+    ns = NewsStore(os.path.join(os.path.dirname(a.db), "news.sqlite"))
+    try:
+        news = blackout.check(ns, news_cfg, now, now, cfg.max_hold_minutes)
+        usd_ctx = {side: usd.usd_context(store, news_cfg, side, now) for side in ("buy", "sell")}
+    finally:
+        ns.close()
+    try:
+        balance = float(chal.fields["phase1.starting_balance"]["value"])
+    except (KeyError, TypeError, ValueError):
+        balance = None
+    terminal_tz = ins.fields.get("terminal_timezone", {}).get("value")
+    d = evaluate(Inputs(now, by_tf, clock, news, usd_ctx, a.spread, ins, challenge_blockers(chal), params, balance,
+                        "%s %s" % (a.source, a.symbol)), cfg)
+    if replay:
+        d.notes.insert(0, "REPLAY of %s: the news calendar freshness and the dollar context are judged as of that time from what is stored now, "
+                          "so this is a look at the logic, not a record of what was knowable then" % dt.datetime.fromtimestamp(now, UTC).strftime("%Y-%m-%d %H:%M UTC"))
+    if a.json:
+        print(json.dumps(to_json_dict(d), indent=2, sort_keys=True))
+    else:
+        print(render(d, terminal_tz))
+        print("\nSettings: %d of %d numbers are assumptions, fingerprint %s (config/signals.json). Prices are %s, not the FundedGrowX feed." % (
+            cfg.status_counts().get("assumed", 0), sum(cfg.status_counts().values()), cfg.fingerprint(), twelvedata.SOURCE))
+    return 0 if d.proposal else 1
+
+
+def register(sub) -> None:
+    s = sub.add_parser("signal", help="Phase 7: BUY, SELL or NO TRADE with every gate shown. Proposes only, never places")
+    s.add_argument("--symbol", default="XAUUSD")
+    s.add_argument("--source", default=twelvedata.SOURCE)
+    s.add_argument("--spread", type=float, default=None, help="the spread you read in the terminal, in price points. Without it an assumed spread is used and said so")
+    s.add_argument("--at", default=None, help="replay as of this ISO time (UTC if no offset) from stored bars")
+    s.add_argument("--json", action="store_true")
+    s.set_defaults(fn=cmd_signal)
