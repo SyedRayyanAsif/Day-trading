@@ -220,7 +220,6 @@ class TestBuyStory(unittest.TestCase):
 
     def test_notes_carry_the_known_limits(self):
         notes = " ".join(self.d.notes)
-        self.assertIn("H4 and D1 candles are anchored at 00:00 UTC", notes)
         self.assertIn("D1 context not used", notes)
 
     def test_deterministic_and_inputs_untouched(self):
@@ -402,7 +401,7 @@ class TestGates(unittest.TestCase):
         self.assertEqual(end, epoch(2026, 12, 5, 10, 41))
         d = run(by, end)
         self.assert_blocked(d, "market open", "away from market closures")
-        self.assertIn("the terminal shows no candles on weekends", gate(d, "market open").detail)
+        self.assertIn("The terminal draws no candles on weekends but does draw them in the daily break", gate(d, "market open").detail)
 
     def test_the_gate_flags_the_week_open_and_the_daily_break_with_the_real_clock(self):
         fri = epoch(2026, 12, 4)                                                            # winter: the close is 22:00 UTC
@@ -746,8 +745,18 @@ class TestSignalCli(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             code, out, err = self.run_cli(os.path.join(d, "empty.sqlite"), "--at", self.ISO)
             self.assertEqual(code, 2)
-            self.assertIn("no D1 bars of XAUUSD/twelvedata stored", err)
+            self.assertIn("no H1 bars of XAUUSD/twelvedata stored", err)
             self.assertEqual(out, "")
+
+    def test_h4_and_d1_come_from_h1_at_the_market_open_not_from_stored_rows(self):
+        poisoned = dict(BY)
+        poisoned["H4"] = mirror(BY["H4"])                                                   # stored 4 hour and daily rows are ignored, so garbage there changes nothing
+        poisoned["D1"] = mirror(BY["D1"])
+        with tempfile.TemporaryDirectory() as d:
+            code, out, err = self.run_cli(self.make_db(d, poisoned), "--at", self.ISO, "--spread", "0.40", clear=True)
+            self.assertEqual(code, 0, out + err)
+            self.assertIn("stop             4050.92", out)
+            self.assertIn("open when the market opens (18:00 America/New_York, 23:00 UTC at the moment)", out)
 
     def test_replay_only_sees_bars_closed_by_the_replay_time(self):
         with tempfile.TemporaryDirectory() as d:

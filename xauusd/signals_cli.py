@@ -16,7 +16,9 @@ import time
 
 from .config import challenge_blockers, load_challenge, load_instrument
 from .data import twelvedata
+from .data import htf
 from .data.clock import MarketClock
+from .data.timeframes import tf_seconds
 from .errors import ConfigError, DataError
 from .news import blackout, usd
 from .news.config import load_news_config
@@ -48,10 +50,21 @@ def cmd_signal(a, store):
     tfs = list(dict.fromkeys([cfg.context_tf] + list(cfg.bias_tfs) + [cfg.setup_tf, cfg.trigger_tf]))
     by_tf = {}
     for tf in tfs:
+        if tf in htf.SUPPORTED:
+            continue                                                       # built below from H1, so they open when the market opens
         n = cfg.bars_m1 if tf == cfg.trigger_tf else cfg.bars_htf
         by_tf[tf] = store.get(a.symbol, a.source, tf, as_of=now)[-n:]
         if not by_tf[tf]:
-            raise DataError("no %s bars of %s/%s stored. Run: fetch-twelvedata --days 3 --base M1 --build M5,M15,H1,H4,D1" % (tf, a.symbol, a.source))
+            raise DataError("no %s bars of %s/%s stored. Run: fetch-twelvedata --days 3 --base M1 --build M5,M15,H1" % (tf, a.symbol, a.source))
+    wanted = [tf for tf in tfs if tf in htf.SUPPORTED]
+    if wanted:
+        h1 = store.get(a.symbol, a.source, "H1", as_of=now)
+        if not h1:
+            raise DataError("no H1 bars of %s/%s stored, and %s are built from them. Run: fetch-twelvedata --days 3 --base M1 --build M5,M15,H1" % (
+                a.symbol, a.source, "/".join(wanted)))
+        for tf in wanted:
+            per = tf_seconds(tf) // tf_seconds("H1")
+            by_tf[tf] = htf.build_htf(h1[-cfg.bars_htf * per:], [tf], now, clock)[tf][-cfg.bars_htf:]
     ns = NewsStore(os.path.join(os.path.dirname(a.db), "news.sqlite"))
     try:
         news = blackout.check(ns, news_cfg, now, now, cfg.max_hold_minutes)
@@ -63,8 +76,11 @@ def cmd_signal(a, store):
     except (KeyError, TypeError, ValueError):
         balance = None
     terminal_tz = ins.fields.get("terminal_timezone", {}).get("value")
+    opens = dt.datetime.fromtimestamp(htf.session_open(now, clock), UTC)
+    how = ("H4 and D1 candles are built here from H1 bars and open when the market opens (%02d:00 %s, %02d:00 UTC at the moment), as the user says "
+           "the terminal's do. That conversion is inferred: check one terminal 1D candle" % (clock.open_hour, str(clock.tz), opens.hour))
     d = evaluate(Inputs(now, by_tf, clock, news, usd_ctx, a.spread, ins, challenge_blockers(chal), params, balance,
-                        "%s %s" % (a.source, a.symbol)), cfg)
+                        "%s %s" % (a.source, a.symbol), (how,)), cfg)
     if replay:
         d.notes.insert(0, "REPLAY of %s: the news calendar freshness and the dollar context are judged as of that time from what is stored now, "
                           "so this is a look at the logic, not a record of what was knowable then" % dt.datetime.fromtimestamp(now, UTC).strftime("%Y-%m-%d %H:%M UTC"))

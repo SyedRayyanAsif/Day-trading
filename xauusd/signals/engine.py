@@ -52,6 +52,7 @@ class Inputs:
     params: AnalysisParams
     balance: Optional[float] = None             # account balance used only to express an indicative loss as a percentage
     source_note: str = ""
+    extra_notes: Sequence[str] = ()             # how the caller built the bars (for example where H4 and D1 open), shown in the notes
 
 
 @dataclass
@@ -142,7 +143,9 @@ def evaluate(inp: Inputs, cfg: SignalConfig) -> Decision:
     data = _data_gate(by_tf, need, now, cfg)
     gates.append(data)
     gates.append(Gate("market open", inp.clock.is_open(now),
-                      "spot gold is trading (open hours clock)" if inp.clock.is_open(now) else "closed: weekend or daily break (the terminal shows no candles on weekends)"))
+                      "spot gold is trading (open hours clock)" if inp.clock.is_open(now) else
+                      "closed: weekend or daily break. The terminal draws no candles on weekends but does draw them in the daily break, "
+                      "and no new trade is proposed in either"))
     near = _closure_near(inp.clock, now, cfg.rollover_before_min, cfg.rollover_after_min)
     gates.append(Gate("away from market closures", near is None,
                       "no closure within %d min ahead or %d min back" % (cfg.rollover_before_min, cfg.rollover_after_min) if near is None
@@ -179,7 +182,7 @@ def evaluate(inp: Inputs, cfg: SignalConfig) -> Decision:
     summary["spread_measured"] = measured
     if ctx is not None and cfg.context_tf not in views:
         notes.append("%s context not used (missing or too short)" % cfg.context_tf)
-    notes.append("H4 and D1 candles are anchored at 00:00 UTC here; where the terminal's open is still unverified")
+    notes.extend(inp.extra_notes)
 
     allowed = ctx.allowed_sides if ctx else []
     candidates: List[CandidateReport] = []

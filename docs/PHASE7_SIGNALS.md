@@ -20,7 +20,7 @@ The exit code is 0 only when there is a proposal. There is no option that skips 
 Refresh the bars first (needs `TWELVEDATA_API_KEY` in the environment, never in a file):
 
 ```bash
-python3 -m xauusd.cli fetch-twelvedata --days 1 --base M1 --build M5,M15,H1,H4,D1
+python3 -m xauusd.cli fetch-twelvedata --days 1 --base M1 --build M5,M15,H1
 ```
 
 A replay judges the news calendar freshness and the dollar context as of that time from what is stored now, so it is a look at the logic, not a record of what was knowable then. The report says so.
@@ -113,9 +113,9 @@ Read this as "it runs, and it is selective", not as performance. It used the ass
 
 * Unvalidated. No backtest, no forward test, no probability. Every number in `config/signals.json` is an assumption except the four you stated (M15 and M1 as your timeframes, the 1:2 minimum reward to risk and your usual lot sizes).
 * The data is Twelve Data mid prices. M1 bars there are not continuous and labelled one minute later than Dukascopy (`docs/DATA_TWELVEDATA.md`), so M1 retests and triggers are approximate. Prices differ from the FundedGrowX feed by a few tenths, which is why the entry zone and the worst edge rule exist.
-* H4 and D1 candles are anchored at 00:00 UTC here. Where the terminal's own 4H and 1D candles open is unanswered, and that moves every H4 and D1 structure signal. D1 is only context and may be absent.
-* The terminal's spread, commission, minimum and maximum lot are unknown. The spread is assumed unless you pass `--spread`.
-* The terminal draws no candles on weekends (stated). Whether it draws them during the 22:00 to 23:00 UTC break is unanswered, so the engine treats that hour as closed and stays away from it.
+* H4 and D1 candles open when the market opens, which is what you said the terminal does. `signal` builds them itself from stored H1 bars (`xauusd/data/htf.py`), using the open of the spot clock, 18:00 New York time: 23:00 UTC in winter, 22:00 UTC in US summer time, so the change of hour follows the US clock change by itself. Stored H4 and D1 rows are ignored by `signal`. The conversion from "when market opens" to 18:00 New York is inferred, not read off a chart. Please read the open time of one terminal 1D candle: it should show 02:00 Turkey time in winter (03:00 from mid March 2027 if the terminal keeps Turkey time all year). D1 is only context and may be absent.
+* The terminal's spread, commission, minimum and maximum lot are unknown. You said the spread is normal, like other brokers in that range, which is not a number. The spread is assumed unless you pass `--spread`.
+* The terminal draws no candles on weekends and does draw them in the daily break (both stated). The engine still treats the 22:00 to 23:00 UTC hour as closed for NEW trades and stays away from it, because liquidity is thin there and the feed jumps. The break candle is part of the H4 and D1 bar it falls in, as it would be on the terminal.
 * The firm items are still open: when the daily limit resets, the loss basis, what counts as a trading day, whether any automation or news trading is restricted, prohibited strategies, a maximum lot, any consistency rule, and the Phase 2 balance. Challenge mode stays locked with 9 blockers until they are known.
 * News: NFP and CPI dates are hand entered from web search and expire after 7 days unless re checked (`docs/PHASE6_NEWS.md`). The dollar and yield context is read from Yahoo data and only adds a little to the fundamentals component. When it is missing the proposal says so.
 * One structural target per candidate. A more distant or partial target, trailing and break even rules, and holding past the 120 minute horizon are not modelled.
