@@ -4,7 +4,7 @@ Asked for on 2026-12-08: at least two years of XAUUSD M1, the current signal plu
 
 ## Result in one line
 
-Nothing is profitable. On the older block (2024-12-02 to 2026-05-01, 17 months) none of the 51 configurations has a positive expectancy in both halves with at least 100 trades. So nothing was chosen, and the newer block (2026-05-01 to 2026-12-08) was never touched. `reports/research_test_record.json` does not exist.
+Nothing was profitable among the first 51 configurations. On the older block (2024-12-02 to 2026-05-01, 17 months) none of the 51 configurations has a positive expectancy in both halves with at least 100 trades. So nothing was chosen, and the newer block (2026-05-01 to 2026-12-08) was never touched. `reports/research_test_record.json` does not exist.
 
 ## Data
 
@@ -28,6 +28,14 @@ Nothing is profitable. On the older block (2024-12-02 to 2026-05-01, 17 months) 
 | current signal | about 80 | -0.085 R | -0.242 R |
 
 The one positive result is noise: 0.005 R is nothing, its interval spans zero, and it lost in the first half. Picking the best of 51 tries would flatter it further. The current signal is the worst of the four, in line with the Phase 9 result. It has about 80 trades in 17 months, and before 2026-09-28 it sees no dollar index data, so its fundamentals score is lower there.
+
+## Second round: three more strategies, and the one test
+
+After the first result I added three more textbook strategies (Donchian 20 bar breakout with the H1 trend, previous day high or low breakout, false break fade of the Asian range), defined in git before their first result, and reran the selection with the same rule on the same older block. That makes 87 tries, so a best result is flattered more than before. 8 of 87 were positive and all 8 were previous day breakout, whose neighbouring settings were also positive, which is more convincing than a lone number. Donchian was clearly negative (best -0.13 R, interval all below zero).
+
+Chosen on the older block: previous day breakout, 2 R target, 240 minute time exit: 232 trades, +0.107 R per trade, +$640 on $5,000, positive in both halves (+0.09 and +0.12), interval -0.05 to +0.25.
+
+The single test on the newer block (2026-05-01 to 2026-12-08, never used before, `reports/research_test_record.json` now exists, a second run is refused): 90 trades, 41 wins (45.6%), net +$35.59 (+0.7 percent in 7 months), +0.019 R per trade, interval -0.22 to +0.26, worst drawdown 4.0 percent, 18 of 32 trading weeks lost. Exits: 44 stops, 18 targets, 28 time exits (23 of them in profit). Verdict: NOT ENOUGH TRADES (90 of the 100 needed). The result is positive but indistinguishable from zero, and far below the older block's +0.107 R, which is what a flattered pick looks like on fresh data. It is not evidence of an edge.
 
 ## Paper mode
 

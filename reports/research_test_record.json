@@ -1,0 +1,22 @@
+{
+ "note": "The newer block is tested once. This file existing is what stops a second run.",
+ "run": {
+  "block": [
+   "2026-05-01 00:00",
+   "2026-12-08 00:00"
+  ],
+  "chosen": "prev_day_breakout|tp=2|hold=240",
+  "data": {
+   "first": "2026-05-01 00:00",
+   "hash": "6531ad2f3ee99a3f",
+   "last": "2026-12-07 23:59",
+   "m1_bars": 318223
+  },
+  "expectancy_r": 0.0191,
+  "net_pnl": 35.59,
+  "run_at_unix": 1796728165,
+  "settings": "126d239b114d",
+  "trades": 90,
+  "verdict": "NOT ENOUGH TRADES"
+ }
+}
