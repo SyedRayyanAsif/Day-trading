@@ -43,7 +43,8 @@ class NewsStore:
         does not linger."""
         rows = [(event_key(e), e.ts, e.day, e.cls, e.title, e.source, e.tz, e.tz_status, e.status, e.url, e.note)
                 for e in events]
-        cov = [(c.source, c.cls, c.start_ts, c.end_ts, fetched_at, c.status, c.note) for c in coverage]
+        cov = [(c.source, c.cls, c.start_ts, c.end_ts, fetched_at if c.verified_ts is None else c.verified_ts, c.status, c.note)
+               for c in coverage]
         with self.conn:
             self.conn.execute("DELETE FROM events WHERE source=?", (source,))
             self.conn.execute("DELETE FROM coverage WHERE source=?", (source,))

@@ -20,6 +20,12 @@ class NewsConfig(NamedTuple):
     raw: dict
     classes: Dict[str, ClassRule]
     max_age_s: int
+    manual_max_age_s: int = 0             # age limit for hand entered coverage, 0 means the same limit as fetched data
+
+    def age_limit(self, source: str) -> int:
+        """How old a coverage claim from this source may be. Hand entered claims are only as fresh as the day a
+        human last checked them, so they get their own (longer) limit and are never refreshed by a refetch."""
+        return self.manual_max_age_s if source == "manual" and self.manual_max_age_s > 0 else self.max_age_s
 
     def value(self, *path):
         node = self.raw
@@ -56,4 +62,10 @@ def load_news_config(path: str) -> NewsConfig:
         raise ConfigError("%s is missing or malformed near %s" % (path, exc))
     if not isinstance(hours, (int, float)) or hours <= 0:
         raise ConfigError("calendar_max_age_hours must be a positive number")
-    return NewsConfig(raw, rules, int(hours * 3600))
+    manual_s = 0
+    if "manual_calendar_max_age_days" in raw:
+        days = raw["manual_calendar_max_age_days"].get("value") if isinstance(raw["manual_calendar_max_age_days"], dict) else None
+        if not isinstance(days, (int, float)) or isinstance(days, bool) or days <= 0:
+            raise ConfigError("manual_calendar_max_age_days needs a positive number as its value")
+        manual_s = int(days * 86400)
+    return NewsConfig(raw, rules, int(hours * 3600), manual_s)

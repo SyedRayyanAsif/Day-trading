@@ -52,13 +52,14 @@ def check(store: NewsStore, cfg: NewsConfig, at_ts: int, now_ts: int, horizon_mi
         # coverage: the calendar must be believed complete over every moment whose events could matter
         lo, hi = at_ts - after, end_ts + before
         rows = store.coverage_with_age(cls)
-        fresh = [(c.start_ts, c.end_ts) for c, fetched in rows if fetched >= now_ts - cfg.max_age_s]
+        fresh = [(c.start_ts, c.end_ts) for c, fetched in rows if fetched >= now_ts - cfg.age_limit(c.source)]
         if not _covered(fresh, lo, hi):
             if not rows:
                 why = "no calendar coverage for %s (%s)" % (cls, rule.title)
-            elif not any(fetched >= now_ts - cfg.max_age_s for _, fetched in rows):
-                age = (now_ts - max(f for _, f in rows)) / 3600.0
-                why = "calendar for %s is stale (fetched %.0f h ago, limit %.0f h)" % (cls, age, cfg.max_age_s / 3600.0)
+            elif not any(fetched >= now_ts - cfg.age_limit(c.source) for c, fetched in rows):
+                c0, f0 = max(rows, key=lambda r: r[1])
+                why = "calendar for %s is stale (%s %.0f h ago, limit %.0f h)" % (
+                    cls, "checked" if c0.source == "manual" else "fetched", (now_ts - f0) / 3600.0, cfg.age_limit(c0.source) / 3600.0)
             else:
                 why = "calendar for %s does not cover the whole window (%s to %s)" % (
                     cls, dt.datetime.fromtimestamp(lo, dt.timezone.utc).strftime("%Y-%m-%d %H:%M"),

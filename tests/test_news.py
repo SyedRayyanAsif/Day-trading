@@ -5,9 +5,11 @@ import io
 import json
 import math
 import os
+import shutil
 import tempfile
 import types
 import unittest
+from zoneinfo import ZoneInfo
 from unittest import mock
 
 from xauusd import cli, news_cli
@@ -199,16 +201,41 @@ class TestBea(unittest.TestCase):
             bea.parse_schedule("<html>Primary tabs</html>", NY, "inferred", "x")
 
 
+class TestNewsConfig(unittest.TestCase):
+    def load_with(self, **change):
+        with open(os.path.join(ROOT, "config", "news.json")) as fh:
+            raw = json.load(fh)
+        for k, v in change.items():
+            if v is KeyError:
+                raw.pop(k, None)
+            else:
+                raw[k] = v
+        p = os.path.join(tempfile.mkdtemp(), "news.json")
+        with open(p, "w") as fh:
+            json.dump(raw, fh)
+        return load_news_config(p)
+
+    def test_the_manual_limit_is_read_and_an_absent_one_means_the_strict_default(self):
+        self.assertEqual(self.load_with().manual_max_age_s, 7 * 86400)
+        c = self.load_with(manual_calendar_max_age_days=KeyError)
+        self.assertEqual(c.age_limit("manual"), c.max_age_s)                                        # nothing written down: as strict as fetched data
+
+    def test_a_malformed_manual_limit_is_an_error(self):
+        for bad in ({"value": 0}, {"value": -1}, {"value": "7"}, {"value": True}, {"status": "assumed"}, 7):
+            with self.assertRaises(ConfigError, msg=repr(bad)):
+                self.load_with(manual_calendar_max_age_days=bad)
+
+
 class TestManual(unittest.TestCase):
-    def load(self, doc):
+    def load(self, doc, now=None):
         d = tempfile.mkdtemp()
         p = os.path.join(d, "m.json")
         with open(p, "w") as fh:
             json.dump(doc, fh)
-        return manual.load_manual(p)
+        return manual.load_manual(p, now)
 
     GOOD = {"coverage": [{"classes": ["NFP", "CPI"], "from": "2026-12-01", "to": "2027-03-31", "tz": NY,
-                          "source": "copied from bls.gov/schedule by the user"}],
+                          "source": "copied from bls.gov/schedule by the user", "verified_on": "2026-12-05"}],
             "events": [{"class": "NFP", "at": "2027-01-08T08:30", "tz": NY, "title": "Employment Situation, December 2026"}],
             "values": [{"class": "NFP", "day": "2027-01-08", "forecast": 150, "previous": 120}]}
 
@@ -218,6 +245,29 @@ class TestManual(unittest.TestCase):
         self.assertEqual((e.cls, e.ts, e.status, e.source), ("NFP", epoch(2027, 1, 8, 13, 30), "stated", "manual"))
         self.assertEqual({c.cls for c in m.parsed.coverage}, {"NFP", "CPI"})
         self.assertEqual(m.values[0]["forecast"], 150)
+        c = m.parsed.coverage[0]
+        self.assertEqual((c.status, c.verified_ts), ("stated", epoch(2026, 12, 5)))                 # checked that day, from midnight UTC
+        self.assertIn("checked 2026-12-05", c.note)
+        self.assertIn("copied from bls.gov/schedule", c.note)
+
+    def test_a_web_sourced_date_can_be_marked_inferred_and_nothing_else_is_accepted(self):
+        import copy
+        doc = copy.deepcopy(self.GOOD)
+        doc["coverage"][0]["status"] = "inferred"
+        doc["events"][0]["status"] = "inferred"
+        m = self.load(doc)
+        self.assertEqual((m.parsed.events[0].status, m.parsed.coverage[0].status), ("inferred", "inferred"))
+        for where in ("coverage", "events"):
+            bad = copy.deepcopy(self.GOOD)
+            bad[where][0]["status"] = "verified"                                                    # only a human reading the primary page could claim that
+            with self.assertRaises(ConfigError, msg=where):
+                self.load(bad)
+
+    def test_a_verification_date_in_the_future_is_refused_but_today_is_fine(self):
+        self.load(self.GOOD, now=epoch(2026, 12, 5, 0, 1))
+        self.load(self.GOOD, now=epoch(2026, 12, 5, 23, 59))
+        with self.assertRaisesRegex(ConfigError, "in the future"):
+            self.load(self.GOOD, now=epoch(2026, 12, 4, 23, 59))
 
     def test_strict_validation(self):
         import copy
@@ -235,6 +285,10 @@ class TestManual(unittest.TestCase):
             "class not covered": mutate(lambda d: d["events"][0].update({"class": "PPI"})),
             "repeated local hour": mutate(lambda d: (d["coverage"][0].update({"to": "2027-12-31"}), d["events"][0].update(at="2027-11-07T01:30"))),
             "empty source": mutate(lambda d: d["coverage"][0].update(source=" ")),
+            "no verification date": mutate(lambda d: d["coverage"][0].pop("verified_on")),
+            "bad verification date": mutate(lambda d: d["coverage"][0].update(verified_on="5 Dec")),
+            "bad coverage status": mutate(lambda d: d["coverage"][0].update(status="verified")),
+            "bad event status": mutate(lambda d: d["events"][0].update(status="guess")),
             "to before from": mutate(lambda d: d["coverage"][0].update({"to": "2026-11-01"})),
             "text figure": mutate(lambda d: d["values"][0].update(forecast="high")),
         }
@@ -243,9 +297,21 @@ class TestManual(unittest.TestCase):
                 with self.assertRaises(ConfigError):
                     self.load(doc)
 
-    def test_the_shipped_file_is_empty_and_valid(self):
+    def test_the_shipped_file_is_valid_and_its_dates_are_plausible(self):
+        """Data integrity of the hand entered file: it loads, every release sits at 08:30 New York on a weekday,
+        and NFP falls on a Friday. A typo in a date is the realistic failure, not a parser bug."""
         m = manual.load_manual(os.path.join(ROOT, "config", "calendar_manual.json"))
-        self.assertEqual((m.parsed.events, m.parsed.coverage, m.values), ([], [], []))
+        self.assertTrue(m.parsed.events and m.parsed.coverage)
+        for e in m.parsed.events:
+            local = dt.datetime.fromtimestamp(e.ts, UTC).astimezone(ZoneInfo(NY))
+            self.assertEqual((local.hour, local.minute), (8, 30), e)
+            self.assertLess(local.weekday(), 5, e)
+            if e.cls == "NFP":
+                self.assertEqual(local.weekday(), 4, e)                                              # the jobs report is a Friday
+            self.assertEqual(e.status, "inferred", e)                                                # none of these was read from bls.gov itself
+        for c in m.parsed.coverage:
+            self.assertIsNotNone(c.verified_ts)
+            self.assertEqual(c.status, "inferred")
 
 
 def ev(cls, ts, title="x", tz=NY, day=None, status="stated", source="t"):
@@ -268,6 +334,13 @@ class TestStore(unittest.TestCase):
         s.replace_source("other", [ev("PCE", NOW + 50, source="other")], [], NOW)
         s.replace_source("t", [], [], NOW)
         self.assertEqual([e.cls for e in s.events()], ["PCE"])                               # a different source is untouched
+
+    def test_a_verification_time_replaces_the_fetch_time_as_freshness(self):
+        s = opened(self, NewsStore())
+        verified = NOW - 3 * 86400
+        s.replace_source("manual", [], [Coverage("manual", "NFP", 0, NOW * 2, "inferred", "n", verified), cov("CPI", 0, NOW * 2, "manual")], NOW)
+        ages = {c.cls: fetched for c, fetched in s.coverage_with_age("NFP") + s.coverage_with_age("CPI")}
+        self.assertEqual(ages, {"NFP": verified, "CPI": NOW})                                      # no verification time means the fetch time
 
     def test_events_ranges_and_untimed(self):
         s = opened(self, NewsStore())
@@ -337,6 +410,63 @@ class TestBlackout(unittest.TestCase):
         self.assertIn("does not cover", st.reasons[0])
         st = blackout.check(self.store(start=NOW - 10), cfg, NOW, NOW)                      # starts after the 'after' window began
         self.assertEqual(st.status, "UNKNOWN")
+
+    def test_hand_entered_coverage_goes_stale_on_the_day_it_was_checked_not_the_day_it_was_loaded(self):
+        cfg = self.cfg()                                                                            # manual limit is 7 days in the shipped config
+        self.assertEqual(cfg.age_limit("manual"), 7 * 86400)
+        self.assertEqual(cfg.age_limit("fed"), 24 * 3600)
+
+        def status(checked_ago_s, loaded_ago_s=0, source="manual"):
+            s = opened(self, NewsStore())
+            span = Coverage(source, "FOMC", NOW - 30 * 86400, NOW + 60 * 86400, "inferred", "n", NOW - checked_ago_s)
+            s.replace_source(source, [], [span], NOW - loaded_ago_s)
+            return blackout.check(s, cfg, NOW, NOW)
+        self.assertEqual(status(3 * 86400).status, "CLEAR")                                         # checked 3 days ago, fine for a hand entered span
+        self.assertEqual(status(7 * 86400).status, "CLEAR")                                         # exactly at the limit still counts
+        st = status(7 * 86400 + 1)
+        self.assertEqual(st.status, "UNKNOWN")
+        self.assertRegex(st.reasons[0], r"stale \(checked \d+ h ago, limit 168 h\)")
+        self.assertEqual(status(8 * 86400, loaded_ago_s=0).status, "UNKNOWN")                       # reloading the file today does not renew an old check
+        self.assertEqual(status(3 * 86400, loaded_ago_s=40 * 86400).status, "CLEAR")                # an old load of a recent check is fine
+
+    def test_a_hand_entered_span_that_is_recent_but_too_short_says_so_instead_of_stale(self):
+        cfg = self.cfg()
+        s = opened(self, NewsStore())
+        s.replace_source("manual", [], [Coverage("manual", "FOMC", NOW - 30 * 86400, NOW + 3600, "inferred", "n", NOW - 3 * 86400)], NOW)
+        st = blackout.check(s, cfg, NOW, NOW, horizon_min=120)                                   # 3 days old is fresh for a hand entered span
+        self.assertEqual(st.status, "UNKNOWN")
+        self.assertIn("does not cover", st.reasons[0])
+        self.assertNotIn("stale", st.reasons[0])
+
+    def test_the_stale_message_reports_the_most_recent_check(self):
+        cfg = self.cfg()
+        s = opened(self, NewsStore())
+        old = Coverage("manual", "FOMC", NOW - 30 * 86400, NOW + 60 * 86400, "inferred", "n", NOW - 10 * 86400)
+        older = Coverage("manual", "FOMC", NOW - 31 * 86400, NOW + 61 * 86400, "inferred", "n", NOW - 20 * 86400)      # a different span, or the store keeps one row
+        s.replace_source("manual", [], [old, older], NOW)
+        st = blackout.check(s, cfg, NOW, NOW)
+        self.assertEqual(st.status, "UNKNOWN")
+        self.assertIn("stale (checked 240 h ago, limit 168 h)", st.reasons[0])                   # 10 days, not 20
+
+    def test_a_check_dated_in_the_future_is_refused_when_the_file_is_loaded(self):
+        doc = {"coverage": [{"classes": ["NFP"], "from": "2026-12-01", "to": "2027-03-31", "tz": NY, "source": "s",
+                             "verified_on": "2026-12-30", "status": "inferred"}], "events": [], "values": []}
+        path = os.path.join(tempfile.mkdtemp(), "m.json")
+        with open(path, "w") as fh:
+            json.dump(doc, fh)
+        s = opened(self, NewsStore())
+        with self.assertRaises(ConfigError) as cm:
+            calendar.refresh_manual(s, path, epoch(2026, 12, 20))
+        self.assertIn("in the future", str(cm.exception))
+        calendar.refresh_manual(s, path, epoch(2026, 12, 30, 0, 1))                              # the same day is fine
+
+    def test_fetched_sources_keep_the_short_limit_even_when_the_manual_one_is_long(self):
+        cfg = self.cfg()
+        s = opened(self, NewsStore())
+        s.replace_source("fed", [], [Coverage("fed", "FOMC", NOW - 86400, NOW + 86400, "stated")], NOW - 25 * 3600)
+        st = blackout.check(s, cfg, NOW, NOW)
+        self.assertEqual(st.status, "UNKNOWN")
+        self.assertRegex(st.reasons[0], r"stale \(fetched 25 h ago, limit 24 h\)")
 
     def test_coverage_edges_are_exact_to_the_second(self):
         cfg = self.cfg()                                     # FOMC window: 60 min before, 90 min after
@@ -661,7 +791,9 @@ def served():
 
 class TestRefresh(unittest.TestCase):
     cfg = load_news_config(os.path.join(ROOT, "config", "news.json"))
-    MANUAL = os.path.join(ROOT, "config", "calendar_manual.json")
+    MANUAL = os.path.join(tempfile.mkdtemp(), "calendar_manual.json")          # empty, so these tests do not depend on the shipped data
+    with open(MANUAL, "w") as _fh:
+        json.dump({"coverage": [], "events": [], "values": []}, _fh)
 
     def run_refresh(self, files, store, sources=("fed", "bea", "manual")):
         rec = Recorder(files=files)
@@ -676,6 +808,21 @@ class TestRefresh(unittest.TestCase):
         self.assertIn(epoch(2027, 1, 27, 19), [e.ts for e in s.events() if e.cls == "FOMC"])         # a 2027 meeting from the FOMC page
         self.assertEqual(sum(1 for e in s.events() if e.cls == "FOMC" and e.day == "2026-12-09"), 2)  # JSON meeting + press, page not repeated
         self.assertEqual(s.coverage("NFP"), [])                                                       # nothing supplies NFP yet
+
+    def test_reloading_the_hand_entered_file_later_does_not_renew_the_check(self):
+        doc = {"coverage": [{"classes": ["NFP"], "from": "2026-12-01", "to": "2027-03-31", "tz": NY, "source": "s",
+                             "verified_on": "2026-12-01", "status": "inferred"}],
+               "events": [{"class": "NFP", "at": "2027-01-08T08:30", "tz": NY, "title": "t"}], "values": []}
+        path = os.path.join(tempfile.mkdtemp(), "m.json")
+        with open(path, "w") as fh:
+            json.dump(doc, fh)
+        s = opened(self, NewsStore())
+        later = epoch(2026, 12, 20)
+        calendar.refresh_manual(s, path, later)
+        (c, fetched), = s.coverage_with_age("NFP")
+        self.assertEqual(fetched, epoch(2026, 12, 1))                                              # not the day of the reload
+        self.assertEqual(blackout.check(s, self.cfg, later, later).status, "UNKNOWN")             # 19 days after the check: stale, and required classes are missing too
+        self.assertTrue(any("NFP" in r and "stale" in r for r in blackout.check(s, self.cfg, later, later).reasons))
 
     def test_a_failing_source_keeps_its_old_data_and_the_others_still_load(self):
         s = opened(self, NewsStore())
@@ -723,8 +870,13 @@ class TestCli(unittest.TestCase):
                 return files[url]
             raise http_error(404)
 
+        cfg_dir = tempfile.mkdtemp()                                           # the shipped config with an empty hand entered calendar
+        for name in os.listdir(os.path.join(ROOT, "config")):
+            shutil.copy(os.path.join(ROOT, "config", name), cfg_dir)
+        with open(os.path.join(cfg_dir, "calendar_manual.json"), "w") as fh:
+            json.dump({"coverage": [], "events": [], "values": []}, fh)
         with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err), mock.patch.object(news_cli, "time", fixed), \
-                mock.patch("xauusd.news.net.http_get", fake_get):
+                mock.patch.object(news_cli, "CFG", cfg_dir), mock.patch("xauusd.news.net.http_get", fake_get):
             code = cli.main(list(args))
         return code, out.getvalue(), err.getvalue()
 

@@ -70,7 +70,7 @@ def refresh_bea(store: NewsStore, fetcher: Fetcher, cfg: NewsConfig, now: int) -
 
 
 def refresh_manual(store: NewsStore, path: str, now: int) -> Report:
-    m = manual.load_manual(path)
+    m = manual.load_manual(path, now)
     store.replace_source("manual", m.parsed.events, m.parsed.coverage, now)
     for v in m.values:
         store.set_values(v["cls"], v["day"], v["forecast"], v["previous"], v["actual"], v["note"], now)

@@ -6,7 +6,7 @@ from __future__ import annotations
 import datetime as dt
 import json
 import re
-from typing import Dict, List, NamedTuple
+from typing import Dict, List, NamedTuple, Optional
 
 from ..errors import ConfigError, DataError
 from .events import CLASSES, Coverage, Event, Parsed, day_bounds, local_to_utc
@@ -26,7 +26,18 @@ def _only(obj: dict, allowed: set, what: str):
         raise ConfigError("%s has unknown key(s) %s (allowed: %s)" % (what, sorted(extra), sorted(allowed)))
 
 
-def load_manual(path: str) -> Manual:
+STATUSES = ("stated", "inferred")
+
+
+def _status(obj: dict, what: str) -> str:
+    s = obj.get("status", "stated")
+    if s not in STATUSES:
+        raise ConfigError("%s: status must be one of %s, got %r" % (what, STATUSES, s))
+    return s
+
+
+def load_manual(path: str, now: Optional[int] = None) -> Manual:
+    """`now` (epoch seconds) lets the loader refuse a verification date in the future."""
     try:
         with open(path, encoding="utf-8") as fh:
             doc = json.load(fh)
@@ -37,23 +48,28 @@ def load_manual(path: str) -> Manual:
     spans: Dict[str, List[tuple]] = {}
     for i, c in enumerate(doc.get("coverage", [])):
         what = "coverage[%d]" % i
-        _only(c, {"classes", "from", "to", "tz", "source"}, what)
+        _only(c, {"classes", "from", "to", "tz", "source", "verified_on", "status"}, what)
         try:
             classes, first, last = c["classes"], dt.date.fromisoformat(c["from"]), dt.date.fromisoformat(c["to"])
-            tz, src = c["tz"], c["source"]
+            tz, src, checked = c["tz"], c["source"], dt.date.fromisoformat(c["verified_on"])
         except (KeyError, ValueError, TypeError) as exc:
-            raise ConfigError("%s needs classes, from, to (YYYY-MM-DD), tz and source: %s" % (what, exc))
+            raise ConfigError("%s needs classes, from, to (YYYY-MM-DD), tz, source and verified_on (the day you last checked "
+                              "the dates, YYYY-MM-DD): %s" % (what, exc))
+        cstatus = _status(c, what)
+        if now is not None and checked > dt.datetime.fromtimestamp(now, dt.timezone.utc).date():
+            raise ConfigError("%s: verified_on %s is in the future" % (what, checked))
+        verified_ts = int(dt.datetime(checked.year, checked.month, checked.day, tzinfo=dt.timezone.utc).timestamp())
         bad = [x for x in classes if x not in CLASSES]
         if bad or not classes or last < first or not str(src).strip():
             raise ConfigError("%s is invalid (unknown classes %s, empty list, to before from, or empty source)" % (what, bad))
         s, e = day_bounds(first, last, tz)
         for cls in classes:
-            coverage.append(Coverage(SOURCE, cls, s, e, "stated", "entered by the user: %s" % src))
+            coverage.append(Coverage(SOURCE, cls, s, e, cstatus, "hand entered, checked %s: %s" % (checked, src), verified_ts))
             spans.setdefault(cls, []).append((s, e))
     events: List[Event] = []
     for i, ev in enumerate(doc.get("events", [])):
         what = "events[%d]" % i
-        _only(ev, {"class", "at", "tz", "title", "url"}, what)
+        _only(ev, {"class", "at", "tz", "title", "url", "status"}, what)
         try:
             cls, at, tz, title = ev["class"], ev["at"], ev["tz"], ev["title"]
         except KeyError as exc:
@@ -68,8 +84,8 @@ def load_manual(path: str) -> Manual:
             raise ConfigError("%s: %s" % (what, exc))
         if not any(s <= ts < e for s, e in spans.get(cls, [])):
             raise ConfigError("%s (%s %s) lies outside every coverage span declared for %s" % (what, cls, at, cls))
-        events.append(Event(ts, day.isoformat(), cls, title, SOURCE, tz, "stated", "stated", ev.get("url", ""),
-                            "entered by the user"))
+        events.append(Event(ts, day.isoformat(), cls, title, SOURCE, tz, "stated", _status(ev, what), ev.get("url", ""),
+                            "hand entered"))
     values = []
     for i, v in enumerate(doc.get("values", [])):
         what = "values[%d]" % i

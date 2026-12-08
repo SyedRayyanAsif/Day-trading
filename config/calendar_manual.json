@@ -1,6 +1,52 @@
 {
-  "_note": "Release dates that no reachable primary source could supply, entered by hand. BLS (jobs report, CPI, PPI) refuses automated downloads, so copy the dates from https://www.bls.gov/schedule/news_release/ in your own browser. Every event needs a local time and its time zone, and every class you list needs a coverage span saying which dates you copied. Events outside a declared coverage are rejected. Empty means: nothing entered, and the required classes stay UNKNOWN.",
-  "coverage": [],
-  "events": [],
-  "values": []
+  "_note": "Release dates that no reachable primary source could supply, entered by hand. BLS (jobs report, CPI, PPI) refuses automated downloads, so these were taken from web search results that quote the BLS release schedule and cross checked against independent news and calendar sites, NOT read from bls.gov itself. Every coverage span carries the day it was last checked (verified_on) and goes stale after manual_calendar_max_age_days (config/news.json), so re check the dates against https://www.bls.gov/schedule/news_release/ and update verified_on. A date that moves, for example in a government funding lapse, is only caught by a re check. Every event needs a local time and its time zone, and every class you list needs a coverage span saying which dates you checked. Events outside a declared coverage are rejected.",
+  "coverage": [
+    {
+      "classes": [
+        "NFP",
+        "CPI"
+      ],
+      "from": "2026-12-05",
+      "to": "2027-01-31",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-08",
+      "status": "inferred",
+      "source": "web search results quoting the BLS schedule, agreeing with several independent calendar and news sites; not read from bls.gov. Releases in this span: CPI 2026-12-10, NFP 2027-01-08, CPI 2027-01-13. The November jobs report was 2026-12-04, before the span. February 2027 dates are left out on purpose (one site lists a different CPI day)"
+    }
+  ],
+  "events": [
+    {
+      "class": "CPI",
+      "at": "2026-12-10T08:30",
+      "tz": "America/New_York",
+      "status": "inferred",
+      "title": "Consumer Price Index, November 2026",
+      "url": "https://www.bls.gov/schedule/news_release/cpi.htm"
+    },
+    {
+      "class": "NFP",
+      "at": "2027-01-08T08:30",
+      "tz": "America/New_York",
+      "status": "inferred",
+      "title": "Employment Situation, December 2026",
+      "url": "https://www.bls.gov/schedule/news_release/empsit.htm"
+    },
+    {
+      "class": "CPI",
+      "at": "2027-01-13T08:30",
+      "tz": "America/New_York",
+      "status": "inferred",
+      "title": "Consumer Price Index, December 2026",
+      "url": "https://www.bls.gov/schedule/news_release/cpi.htm"
+    }
+  ],
+  "values": [
+    {
+      "class": "CPI",
+      "day": "2026-12-10",
+      "forecast": -0.1,
+      "previous": 0.4,
+      "note": "headline CPI month over month, percent. Forecast is the consensus quoted in news previews (a WSJ survey median, with a prediction market at the same level), previous is October's reading as quoted. Neither is from a primary source. Entered 2026-12-08"
+    }
+  ]
 }

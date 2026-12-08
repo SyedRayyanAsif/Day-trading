@@ -84,6 +84,7 @@ class Coverage(NamedTuple):
     end_ts: int                   # exclusive
     status: str                   # stated | inferred
     note: str = ""
+    verified_ts: Optional[int] = None     # when a human last checked the list (hand entered spans), None for fetched ones
 
 
 class Parsed(NamedTuple):
