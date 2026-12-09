@@ -21,7 +21,7 @@ import sys
 import time
 
 from .config import challenge_blockers, instrument_blockers, load_challenge, load_instrument
-from . import backtest_cli, gold_cli, news_cli, paper_cli, research_cli, risk_cli, signals_cli
+from . import backtest_cli, brief_cli, gold_cli, news_cli, paper_cli, research_cli, risk_cli, signals_cli
 from .data import dukascopy, twelvedata, yahoo
 from .data.clock import MarketClock
 from .data.csv_import import parse_csv
@@ -348,6 +348,7 @@ def main(argv=None) -> int:
     research_cli.register(sub)
     paper_cli.register(sub)
     gold_cli.register(sub)
+    brief_cli.register(sub)
     a = p.parse_args(argv)
     os.makedirs(os.path.dirname(a.db), exist_ok=True)
     store = CandleStore(a.db)
