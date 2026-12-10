@@ -9,9 +9,9 @@
       "from": "2026-12-05",
       "to": "2027-01-31",
       "tz": "America/New_York",
-      "verified_on": "2026-12-08",
+      "verified_on": "2026-12-10",
       "status": "inferred",
-      "source": "web search results quoting the BLS schedule, agreeing with several independent calendar and news sites; not read from bls.gov. Releases in this span: CPI 2026-12-10, NFP 2027-01-08, CPI 2027-01-13. The November jobs report was 2026-12-04, before the span. February 2027 dates are left out on purpose (one site lists a different CPI day)"
+      "source": "web search results quoting the BLS schedule, agreeing with several independent calendar and news sites; not read from bls.gov itself. Re-checked 2026-12-10: the BLS 2027 calendar page as quoted in search results lists Employment Situation for December 2026 on Friday 2027-01-08 at 08:30 ET (two third party calendars agree), and the BLS CPI schedule as quoted lists CPI for December 2026 on 2027-01-13 at 08:30 ET. Releases in this span: CPI 2026-12-10, NFP 2027-01-08, CPI 2027-01-13. The November jobs report was 2026-12-04, before the span. February 2027 dates are left out on purpose (one site lists a different CPI day)"
     }
   ],
   "events": [
@@ -46,7 +46,8 @@
       "day": "2026-12-10",
       "forecast": -0.1,
       "previous": 0.4,
-      "note": "headline CPI month over month, percent. Forecast is the consensus quoted in news previews (a WSJ survey median, with a prediction market at the same level), previous is October's reading as quoted. Neither is from a primary source. Entered 2026-12-08"
+      "note": "headline CPI month over month, percent. Forecast is the consensus quoted in news previews (a WSJ survey median, with a prediction market at the same level), previous is October's reading as quoted. Actual -0.1 percent for November 2026, released 2026-12-10 at 08:30 New York, from two news reports (CNBC and Unusual Whales, both quoting a 0.1 percent fall for the month, 3.7 percent over the year), not read from bls.gov. Entered 2026-12-10",
+      "actual": -0.1
     }
   ]
 }
